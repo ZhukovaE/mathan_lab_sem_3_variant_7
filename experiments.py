@@ -1,9 +1,9 @@
 from solution import f, midpoint, trapezoid, g, g_rotation, midpoint_3d, g_volume
 
-
 def main():
     import matplotlib.pyplot as plt
     import os
+    import numpy as np
 
     plt.figure(figsize=(6, 5))
 
@@ -430,6 +430,126 @@ def main():
         volume = midpoint_3d(g_volume, a, b, c, n)
         print(f"n={n}: V={volume:.9f}, точное={a*b*c}, ошибка={abs(volume-a*b*c):.9f}")
 
+    # Область интегрирования: половина цилиндра
+    def cylinder():
+        R = 2.0
+        H = 3.0
+        theta = np.linspace(0, np.pi, 50)
+        z = np.linspace(0, H, 50)
+        r = np.linspace(0, R, 50)
+
+        fig = plt.figure(figsize=(8, 6))
+        ax = fig.add_subplot(111, projection='3d')
+
+        Theta, Z = np.meshgrid(theta, z)
+        X_curved = R * np.cos(Theta)
+        Y_curved = R * np.sin(Theta)
+        ax.plot_surface(X_curved, Y_curved, Z, color='royalblue', alpha=0.5)
+
+        X_flat, Z_flat = np.meshgrid(np.linspace(-R, R, 50), z)
+        Y_flat = np.zeros_like(X_flat)
+        ax.plot_surface(X_flat, Y_flat, Z_flat, color='cornflowerblue', alpha=0.5)
+
+        R_grid, Theta_grid = np.meshgrid(r, theta)
+        X_cap = R_grid * np.cos(Theta_grid)
+        Y_cap = R_grid * np.sin(Theta_grid)
+
+        ax.plot_surface(X_cap, Y_cap, np.zeros_like(X_cap), color='steelblue', alpha=0.5)
+        ax.plot_surface(X_cap, Y_cap, np.full_like(X_cap, H), color='steelblue', alpha=0.5)
+
+        ax.set_box_aspect([2 * R, R, H])
+        ax.set_xlabel('X')
+        ax.set_ylabel('Y')
+        ax.set_zlabel('Z')
+        ax.tick_params(axis="x", labelsize=8)
+        ax.tick_params(axis="y", labelsize=8)
+        ax.tick_params(axis="z", labelsize=8)
+        ax.set_title('Область интегрирования: половина цилиндра')
+
+        plt.show()
+
+    # График зависимости абсолютной ошибки от нормированного шага h = 1/n
+    def integration_error():
+        x = [1 / 8, 1 / 16, 1 / 32, 1 / 64]
+        y = [0.29452431, 0.07363108, 0.01840777, 0.00460194]
+
+        plt.plot(x, y, marker="o", linestyle="-", label="Абсолютная ошибка", color="crimson")
+        plt.xscale("log")
+        plt.yscale("log")
+        plt.legend(loc='upper left', frameon=True)
+        plt.xlabel(r'Нормированный шаг $h = 1/n$')
+        plt.ylabel(r'$\Delta_n$')
+        plt.grid(True)
+
+        plt.show()
+
+        # Область интегрирования: половина шара
+
+    def sphere():
+        R = 2.0
+        theta = np.linspace(0, 2 * np.pi, 50)
+        phi = np.linspace(0, np.pi / 2, 50)
+        r = np.linspace(0, R, 50)
+
+        fig = plt.figure(figsize=(8, 6))
+        ax = fig.add_subplot(111, projection='3d')
+
+        Theta, Phi = np.meshgrid(theta, phi)
+        X = R * np.sin(Phi) * np.cos(Theta)
+        Y = R * np.sin(Phi) * np.sin(Theta)
+        Z = R * np.cos(Phi)
+        ax.plot_surface(X, Y, Z, color='royalblue', alpha=0.5)
+
+        R_grid, Theta_grid = np.meshgrid(r, theta)
+        X_cap = R_grid * np.cos(Theta_grid)
+        Y_cap = R_grid * np.sin(Theta_grid)
+        Z_cap = np.zeros_like(X_cap)
+
+        ax.plot_surface(
+            X_cap, Y_cap, Z_cap,
+            color='steelblue', alpha=0.5
+        )
+
+        ax.set_box_aspect([1, 1, 0.5])
+        ax.set_xlabel('X')
+        ax.set_ylabel('Y')
+        ax.set_zlabel('Z')
+        ax.tick_params(axis="x", labelsize=8)
+        ax.tick_params(axis="y", labelsize=8)
+        ax.tick_params(axis="z", labelsize=8)
+        ax.set_title('Область интегрирования: половина шара')
+
+        plt.show()
+
+    # График зависимости абсолютной ошибки от нормированного шага h = 1/n
+    def integration_error_2_3():
+        x = [1 / 8, 1 / 16, 1 / 32, 1 / 64]
+        y = [0.10979174, 0.02747509, 0.00687047, 0.00171772]
+
+        plt.plot(x, y, marker="o", linestyle="-", label="Абсолютная ошибка", color="salmon")
+        plt.xscale("log")
+        plt.yscale("log")
+        plt.legend(loc='upper left', frameon=True)
+        plt.xlabel(r'Нормированный шаг $h = 1/n$')
+        plt.ylabel(r'$\Delta_n$')
+        plt.grid(True)
+
+        plt.show()
+
+    # График зависимости абсолютной ошибки от нормированного шага h = 1/n при расчете объема
+    def volume_error():
+        x = [1 / 8, 1 / 16, 1 / 32, 1 / 64]
+        y = [0.03860964, 0.00963835, 0.00240871, 0.00060212]
+
+        plt.plot(x, y, marker="o", linestyle="-", label="Абсолютная ошибка", color="tomato")
+        plt.xscale("log")
+        plt.yscale("log")
+        plt.legend(loc='upper left', frameon=True)
+        plt.xlabel(r'Нормированный шаг $h = 1/n$')
+        plt.ylabel(r'$\Delta_n$')
+        plt.grid(True)
+
+        plt.show()
 
 if __name__ == "__main__":
     main()

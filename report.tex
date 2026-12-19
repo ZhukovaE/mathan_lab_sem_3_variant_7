@@ -1,96 +1,61 @@
-% Options for packages loaded elsewhere
-\PassOptionsToPackage{unicode}{hyperref}
-\PassOptionsToPackage{hyphens}{url}
-%
-\documentclass[
-  11pt,
-]{article}
-\usepackage{amsmath,amssymb}
-\usepackage{iftex}
-\ifPDFTeX
-  \usepackage[T1]{fontenc}
-  \usepackage[utf8]{inputenc}
-  \usepackage{textcomp} % provide euro and other symbols
-\else % if luatex or xetex
-  \usepackage{unicode-math} % this also loads fontspec
-  \defaultfontfeatures{Scale=MatchLowercase}
-  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
-\fi
-\usepackage{lmodern}
-\ifPDFTeX\else
-  % xetex/luatex font selection
-  \setmainfont{Times New Roman}
-\fi
-% Use upquote if available, for straight quotes in verbatim environments
-\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
-\IfFileExists{microtype.sty}{% use microtype if available
-  \usepackage[]{microtype}
-  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
-}{}
-\makeatletter
-\@ifundefined{KOMAClassName}{% if non-KOMA class
-  \IfFileExists{parskip.sty}{%
-    \usepackage{parskip}
-  }{% else
-    \setlength{\parindent}{0pt}
-    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
-}{% if KOMA class
-  \KOMAoptions{parskip=half}}
-\makeatother
-\usepackage{xcolor}
-\usepackage{graphicx}
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{russian}
+\setmainfont{Times New Roman}
+\setmonofont{Courier New}
+\newfontfamily\cyrillicfonttt[Script=Default]{Courier New}
+\usepackage{amsmath,amssymb,graphicx,array,longtable,booktabs,calc,etoolbox,footnote}
 \usepackage[margin=2cm]{geometry}
-\usepackage{longtable,booktabs,array}
-\usepackage{calc} % for calculating minipage widths
-% Correct order of tables after \paragraph or \subparagraph
-\usepackage{etoolbox}
+\usepackage{xcolor,listings}
+\usepackage[unicode,hidelinks]{hyperref}
+\usepackage{float}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.25}
+
 \makeatletter
 \patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
 \makeatother
-% Allow footnotes in longtable head/foot
-\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
 \makesavenoteenv{longtable}
-\setlength{\emergencystretch}{3em} % prevent overfull lines
 \providecommand{\tightlist}{%
   \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
-\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
-\ifLuaTeX
-\usepackage[bidi=basic]{babel}
-\else
-\usepackage[bidi=default]{babel}
-\fi
-\babelprovide[main,import]{russian}
-\ifPDFTeX
-\else
-\babelfont{rm}{Times New Roman}
-\fi
-% get rid of language-specific shorthands (see #6817):
-\let\LanguageShortHands\languageshorthands
-\def\languageshorthands#1{}
-\ifLuaTeX
-  \usepackage{selnolig}  % disable illegal ligatures
-\fi
-\usepackage{bookmark}
-\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
-\urlstyle{same}
-\hypersetup{
-  pdflang={ru},
-  hidelinks,
-  pdfcreator={LaTeX via pandoc}}
-
-\author{}
-\date{}
-
+\providecommand{\real}[1]{#1}
+\setlength{\emergencystretch}{3em}
+\newcommand{\taskhead}[1]{\par\textbf{#1}\par}
+\lstset{literate={-}{{\char45}}1}
+\lstdefinestyle{commands}{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{gray!10},
+  frame=single,framerule=0pt,framesep=6pt,
+  xleftmargin=6pt,xrightmargin=6pt,
+  breaklines=true,columns=fullflexible,keepspaces=true,
+  showstringspaces=false
+}
 \begin{document}
 
-\section{Задание 1. Численное вычисление двойных
+\taskhead{Порядок выполнения}
+\begin{enumerate}
+\item[2.2] Область описана в цилиндрических координатах, вычислен якобиан.
+Интеграл вычислен аналитически и методом средних прямоугольников.
+Построены изображение области и график ошибки; результаты сопоставлены
+в таблице. Выполнена проверка объёма.
+\item[2.3] Область описана в сферических координатах, вычислен якобиан.
+Интеграл вычислен аналитически и методом средних прямоугольников.
+Построены изображение области и график ошибки; результаты сопоставлены
+в таблице. Выполнена проверка объёма.
+\end{enumerate}
+
+\newpage
+\section{Численное вычисление двойных
 интегралов}\label{ux437ux430ux434ux430ux43dux438ux435-1.-ux447ux438ux441ux43bux435ux43dux43dux43eux435-ux432ux44bux447ux438ux441ux43bux435ux43dux438ux435-ux434ux432ux43eux439ux43dux44bux445-ux438ux43dux442ux435ux433ux440ux430ux43bux43eux432}
 
 \textbf{Вариант 7}
 
 Исходные данные: \(a=3\), \(b=2\).
 
-\subsection{1. Аналитическое вычисление первого
+\subsection{Аналитическое вычисление первого
 интеграла}\label{ux430ux43dux430ux43bux438ux442ux438ux447ux435ux441ux43aux43eux435-ux432ux44bux447ux438ux441ux43bux435ux43dux438ux435-ux43fux435ux440ux432ux43eux433ux43e-ux438ux43dux442ux435ux433ux440ux430ux43bux430}
 
 \textbf{Условие:} вычислить аналитически
@@ -159,13 +124,13 @@ I_1=\int_0^3\left(2x^2+2x+\frac83\right)dx=
 {I_1=35}
 \]
 
-\subsection{2. Численное вычисление первого
+\subsection{Численное вычисление первого
 интеграла}\label{ux447ux438ux441ux43bux435ux43dux43dux43eux435-ux432ux44bux447ux438ux441ux43bux435ux43dux438ux435-ux43fux435ux440ux432ux43eux433ux43e-ux438ux43dux442ux435ux433ux440ux430ux43bux430}
 
 \textbf{Условие:} реализовать формулы средних прямоугольников и
 трапеций. Вычислить \(I_1\) при \(n=4,8,16,32,64\) по каждой координате.
 
-\subsubsection{2.1. Метод средних
+\subsubsection{Метод средних
 прямоугольников}\label{ux43cux435ux442ux43eux434-ux441ux440ux435ux434ux43dux438ux445-ux43fux440ux44fux43cux43eux443ux433ux43eux43bux44cux43dux438ux43aux43eux432}
 
 \textbf{Решение:}
@@ -344,7 +309,7 @@ I_{1,\text{ср}}^{(4)}=
 Выполню численное вычисление интеграла при \(n=4,8,16,32,64\) с
 использованием Python.
 
-\subsubsection{2.2. Метод
+\subsubsection{Метод
 трапеций}\label{ux43cux435ux442ux43eux434-ux442ux440ux430ux43fux435ux446ux438ux439}
 
 \textbf{Решение:}
@@ -624,7 +589,7 @@ I_{1,\text{тр}}^{(4)}=35.8125.
 {\delta I\approx2.321429\%.}
 \]
 
-\subsection{3. Аналитическое вычисление второго
+\subsection{Аналитическое вычисление второго
 интеграла}\label{ux430ux43dux430ux43bux438ux442ux438ux447ux435ux441ux43aux43eux435-ux432ux44bux447ux438ux441ux43bux435ux43dux438ux435-ux432ux442ux43eux440ux43eux433ux43e-ux438ux43dux442ux435ux433ux440ux430ux43bux430}
 
 \textbf{Условие:}
@@ -782,10 +747,10 @@ I_2=6+3-4=5.
 {I_2=5.}
 \]
 
-\subsection{4. Численное вычисление второго
+\subsection{Численное вычисление второго
 интеграла}\label{ux447ux438ux441ux43bux435ux43dux43dux43eux435-ux432ux44bux447ux438ux441ux43bux435ux43dux438ux435-ux432ux442ux43eux440ux43eux433ux43e-ux438ux43dux442ux435ux433ux440ux430ux43bux430}
 
-\subsubsection{4.1. Замена переменных и вычисление
+\subsubsection{Замена переменных и вычисление
 якобиана}\label{ux437ux430ux43cux435ux43dux430-ux43fux435ux440ux435ux43cux435ux43dux43dux44bux445-ux438-ux432ux44bux447ux438ux441ux43bux435ux43dux438ux435-ux44fux43aux43eux431ux438ux430ux43dux430}
 
 Для применения численных методов неободимо перейти от треугольной области к
@@ -927,7 +892,7 @@ I_2=\int_0^1\int_0^1
 Для численного вычисления данного интеграла применю метод
 средних прямоугольников и метод трапеций.
 
-\subsubsection{4.2. Метод средних
+\subsubsection{Метод средних
 прямоугольников}\label{ux43cux435ux442ux43eux434-ux441ux440ux435ux434ux43dux438ux445-ux43fux440ux44fux43cux43eux443ux433ux43eux43bux44cux43dux438ux43aux43eux432-1}
 
 \textbf{Решение:}
@@ -1123,7 +1088,7 @@ I_{2,\text{ср}}^{(4)}=5.0625.
 Таким образом, при \(n=4\) абсолютная погрешность составляет \(0.0625\),
 а относительная --- \(1.25\%\).
 
-\subsubsection{4.3. Метод
+\subsubsection{Метод
 трапеций}\label{ux43cux435ux442ux43eux434-ux442ux440ux430ux43fux435ux446ux438ux439-1}
 
 \textbf{Решение:}
@@ -1436,10 +1401,10 @@ I_{2,\text{тр}}^{(4)}=4.875.
 Таким образом, при \(n=4\) абсолютная погрешность составляет \(0.125\),
 а относительная --- \(2.5\%\).
 
-\subsection{5. Построение графиков и анализ
+\subsection{Построение графиков и анализ
 результатов}\label{ux43fux43eux441ux442ux440ux43eux435ux43dux438ux435-ux433ux440ux430ux444ux438ux43aux43eux432-ux438-ux430ux43dux430ux43bux438ux437-ux440ux435ux437ux443ux43bux44cux442ux430ux442ux43eux432}
 
-\subsubsection{5.1. Построение областей
+\subsubsection{Построение областей
 интегрирования}\label{ux43fux43eux441ux442ux440ux43eux435ux43dux438ux435-ux43eux431ux43bux430ux441ux442ux435ux439-ux438ux43dux442ux435ux433ux440ux438ux440ux43eux432ux430ux43dux438ux44f}
 
 Прямоугольная область интегрирования была построена в пункте 1.
@@ -1467,7 +1432,7 @@ y=2-\frac{2}{3}x.
 \includegraphics[width=0.85\linewidth]{figures/triangle.png}
 \end{center}
 
-\subsubsection{5.2. График абсолютной погрешности первого
+\subsubsection{График абсолютной погрешности первого
 интеграла}\label{ux433ux440ux430ux444ux438ux43a-ux430ux431ux441ux43eux43bux44eux442ux43dux43eux439-ux43fux43eux433ux440ux435ux448ux43dux43eux441ux442ux438-ux43fux435ux440ux432ux43eux433ux43e-ux438ux43dux442ux435ux433ux440ux430ux43bux430}
 
 Для прямоугольной области шаги сетки по координатам определяются
@@ -1501,7 +1466,7 @@ h=\max(h_x,h_y)=\frac{3}{n}.
 \includegraphics[width=0.85\linewidth]{figures/error_I1.png}
 \end{center}
 
-\subsubsection{5.3. График абсолютной погрешности второго
+\subsubsection{График абсолютной погрешности второго
 интеграла}\label{ux433ux440ux430ux444ux438ux43a-ux430ux431ux441ux43eux43bux44eux442ux43dux43eux439-ux43fux43eux433ux440ux435ux448ux43dux43eux441ux442ux438-ux432ux442ux43eux440ux43eux433ux43e-ux438ux43dux442ux435ux433ux440ux430ux43bux430}
 
 После замены переменных областью интегрирования является единичный
@@ -1534,7 +1499,7 @@ h=\frac{1}{n}.
 \includegraphics[width=0.85\linewidth]{figures/error_I2.png}
 \end{center}
 
-\subsubsection{5.4. Сравнение результатов численного
+\subsubsection{Сравнение результатов численного
 интегрирования}\label{ux441ux440ux430ux432ux43dux435ux43dux438ux435-ux440ux435ux437ux443ux43bux44cux442ux430ux442ux43eux432-ux447ux438ux441ux43bux435ux43dux43dux43eux433ux43e-ux438ux43dux442ux435ux433ux440ux438ux440ux43eux432ux430ux43dux438ux44f}
 
 \textbf{Первый интеграл}
@@ -1647,7 +1612,7 @@ I_2=5.
 до шести знаков после запятой. Погрешности вычислены до округления
 результатов.
 
-\subsubsection{5.5. Вывод}\label{ux432ux44bux432ux43eux434}
+\subsubsection{Вывод}\label{ux432ux44bux432ux43eux434}
 
 В ходе выполнения задания были аналитически и численно вычислены два
 двойных интеграла.
@@ -1677,10 +1642,11 @@ I_1=35,\qquad I_2=5.
 приближаются к аналитическим значениям, что подтверждает сходимость
 реализованных методов.
 
-\section{Задание 2. Тройные интегралы и замена
+\newpage
+\section{Тройные интегралы и замена
 координат}\label{ux437ux430ux434ux430ux43dux438ux435-2.-ux442ux440ux43eux439ux43dux44bux435-ux438ux43dux442ux435ux433ux440ux430ux43bux44b-ux438-ux437ux430ux43cux435ux43dux430-ux43aux43eux43eux440ux434ux438ux43dux430ux442}
 
-\subsection{2.1. Поворот декартовых
+\subsection{Поворот декартовых
 координат}\label{ux43fux43eux432ux43eux440ux43eux442-ux434ux435ux43aux430ux440ux442ux43eux432ux44bux445-ux43aux43eux43eux440ux434ux438ux43dux430ux442}
 
 \textbf{Условие:}
@@ -2312,5 +2278,243 @@ V=abc=6.
 
 Результаты подтверждают сходимость метода средних прямоугольников и
 согласуются с аналитическими вычислениями.
+
+\newpage
+\setcounter{subsection}{1}
+\subsection{Цилиндрические координаты}
+\taskhead{Исходные данные и аналитическое решение}
+Для варианта 7 заданы $R=2$, $H=3$. Рассматривается интеграл
+\[
+I=\iiint_\Omega(1+x^2+y^2+z)\,dx\,dy\,dz,
+\quad \Omega=\{x^2+y^2\leq4,\ y\geq0,\ 0\leq z\leq3\}.
+\]
+Область представляет половину цилиндра радиуса 2 и высоты 3.
+В цилиндрических координатах
+\[
+x=r\cos\theta,\quad y=r\sin\theta,\quad z=z,
+\qquad 0\leq r\leq2,\quad0\leq\theta\leq\pi,\quad0\leq z\leq3.
+\]
+Условие $y\geq0$ ограничивает угол полуоборотом. Матрица частных
+производных даёт якобиан
+\[
+J=\det\begin{pmatrix}
+\cos\theta&-r\sin\theta&0\\
+\sin\theta&r\cos\theta&0\\0&0&1
+\end{pmatrix}=r(\cos^2\theta+\sin^2\theta)=r.
+\]
+Следовательно, $dx\,dy\,dz=r\,dr\,d\theta\,dz$, а преобразованная
+функция с учётом якобиана равна $g(r,\theta,z)=(1+r^2+z)r$.
+Последовательное интегрирование даёт
+\[
+\begin{aligned}
+I&=\int_0^\pi\int_0^2\int_0^3(1+r^2+z)r\,dz\,dr\,d\theta\\
+&=\pi\int_0^2\left[(1+r^2)z+\frac{z^2}{2}\right]_0^3r\,dr\\
+&=\pi\int_0^2(\frac{15}{2}r+3r^3)\,dr
+=\pi\left[\frac{15}{4}r^2+\frac{3r^4}{4}\right]_0^2
+=27\pi\approx84.8230016469.
+\end{aligned}
+\]
+Для проверки объёма исходная функция заменяется на 1, а якобиан сохраняется:
+\[
+V=\int_0^\pi\int_0^2\int_0^3r\,dz\,dr\,d\theta
+=6\pi=\frac{\pi R^2H}{2}.
+\]
+
+\taskhead{Программный результат и сравнение}
+Использована трёхмерная формула средних прямоугольников.
+При $n$ отрезках по каждой координате шаги равны
+$h_r=2/n$, $h_\theta=\pi/n$, $h_z=3/n$; значения $g$ вычисляются
+в центрах всех $n^3$ ячеек.
+Пример вызова демонстрационной функции:
+\begin{lstlisting}[style=commands]
+from solution import midpoint_cylinder
+
+print(midpoint_cylinder(8))               # 84.52847733565036
+print(midpoint_cylinder(8, volume=True))  # 18.84955592153876
+\end{lstlisting}
+Для результата $I_n$ абсолютная ошибка равна $\Delta_n=|I_n-I|$,
+относительная --- $\delta_n=\Delta_n/|I|$.
+Например, при $n=8$:
+\[
+\Delta_8=\left|84.52847733565036-27\pi\right|
+\approx0.29452431,\qquad
+\delta_8\approx\frac{0.29452431}{84.8230016469}=0.00347222.
+\]
+Ошибки рассчитаны до округления. Результаты приведены
+в таблице~\ref{tab:integrals_2.2}; $h=1/n$ --- нормированный шаг.
+\begin{table}[H]
+\centering\small
+\caption{Сравнение численного интеграла с $I=27\pi$}
+\label{tab:integrals_2.2}
+\begin{tabular}{|r|r|r|r|r|}\hline
+$n$ & $h$ & $I_n$ & $\Delta_n$ & $\delta_n$\\\hline
+8 & 0.125000 & 84.52847733565036 & 0.29452431 & 0.00347222 \\
+16 & 0.062500 & 84.7493705691059 & 0.07363108 & 0.00086806 \\
+32 & 0.031250 & 84.80459387746978 & 0.01840777 & 0.00021701 \\
+64 & 0.015625 & 84.81839970456076 & 0.00460194 & 0.00005425 \\
+\hline\end{tabular}
+\end{table}
+Объём на всех четырёх сетках получен равным $18.84955592153876$:
+расхождение с числовым значением $6\pi$ в выполненном расчёте равно нулю.
+Это согласуется с тем, что преобразованная функция объёма $r$ линейна
+и метод средних прямоугольников интегрирует её точно с учётом округления.
+
+\clearpage
+\taskhead{Графическая проверка}
+На рисунке~\ref{fig:cylinder} показана область интегрирования с равным
+масштабом пространственных осей. На рисунке~\ref{fig:error_2.2}
+представлена зависимость абсолютной ошибки от шага в логарифмическом масштабе.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.67\linewidth]{figures/cylinder.pdf}
+\caption{Половина цилиндра при $R=2$, $H=3$}
+\label{fig:cylinder}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{figures/integration_error.pdf}
+\caption{Абсолютная ошибка метода средних прямоугольников}
+\label{fig:error_2.2}
+\end{figure}
+\taskhead{Вывод}
+При удвоении числа разбиений ошибка уменьшается в четыре раза,
+что согласуется со вторым порядком метода. При $n=64$ относительная
+ошибка составляет примерно $005425\%$. Объём совпал с геометрическим
+значением; это подтверждает корректность границ и множителя якобиана
+в данной проверке, но само по себе не доказывает точность основного интеграла.
+
+\newpage
+\setcounter{subsection}{1}
+\subsection{Сферические координаты}
+\taskhead{Исходные данные и аналитическое решение}
+Для варианта 7 задан $R=2$. Рассматривается интеграл
+\[
+I=\iiint_\Omega(z^2)\,dx\,dy\,dz,
+\quad \Omega=\{x^2+y^2+z^2\leq4,\ z\geq0\}.
+\]
+Область представляет верхнюю половину сплошного шара радиуса 2 с центром в начале
+координат.
+В сферических координатах
+\[
+x=r\sin\phi\cos\theta,\quad y=r\sin\phi\sin\theta,\quad z=r\cos\phi,
+\qquad 0\leq r\leq2,\quad0\leq\theta\leq\ 2\pi,\quad0\leq\phi\leq\frac{\pi}{2}.
+\]
+$0\leq\phi\leq\frac{\pi}{2}$, так как $z\geq0$ и $\cos\phi\geq0$.
+Матрица частных производных даёт якобиан
+\[
+J=\det\begin{pmatrix}
+\sin\phi\cos\theta&r\cos\phi\cos\theta&-r\sin\phi\sin\theta\\
+\sin\phi\sin\theta&r\cos\phi\sin\theta&r\sin\phi\cos\theta\\
+\cos\phi&-r\sin\phi&0
+\end{pmatrix}
+\]
+\[
+\begin{aligned}
+J={}&r^2\sin^3\phi\sin^2\theta
++r^2\sin\phi\cos^2\phi\cos^2\theta\\
+&-(-r^2\sin\phi\cos^2\phi\sin^2\theta
+-r^2\sin^3\phi\cos^2\theta)\\
+={}&r^2\sin^3\phi(\sin^2\theta+\cos^2\theta)\\
+&+r^2\sin\phi\cos^2\phi
+(\cos^2\theta+\sin^2\theta)\\
+={}&r^2\sin\phi.
+\end{aligned}
+\]
+Следовательно, $dx\,dy\,dz=r^2\sin\phi\,dr\,d\theta\,d\phi$, а преобразованная
+функция с учётом якобиана равна $g(r,\theta,\phi)=r^4\cos^2\phi\sin\phi$.
+Последовательное интегрирование даёт
+\[
+\begin{aligned}
+I&=\int_0^{2\pi}\int_0^2\int_0^\frac{\pi}{2}r^4\cos^2\phi\sin\phi\,dr\,d\theta\,d\phi\\
+&=\int_0^{2\pi}\,d\theta\int_0^2\,dr\int_0^\frac{\pi}{2}-r^4\cos^2\phi\,d(\cos\phi)\\
+&=\int_0^{2\pi}\,d\theta\int_0^2-r^4\left[\frac{\cos^3\phi}{3}\right]_0^\frac{\pi}{2}\,dr\\
+&=\frac{1}{3}\int_0^{2\pi}\,d\theta\int_0^2r^4\,dr\\
+&=\frac{1}{3}\int_0^{2\pi}\left[\frac{r^5}{5}\right]_0^2\,d\theta
+=\frac{32}{15}\int_0^{2\pi}\,d\theta=\frac{64\pi}{15}\approx13.40412866
+\end{aligned}
+\]
+Для проверки объёма исходная функция заменяется на 1, а якобиан сохраняется:
+\[
+V=\int_0^{2\pi}\int_0^2\int_0^\frac{\pi}{2}r^2\sin\phi\,dr\,d\theta\,d\phi
+=\int_0^{2\pi}\int_0^2r^2\,dr\,d\theta
+=\int_0^{2\pi}\frac{8}{3}\,d\theta=\frac{16\pi}{3}\approx16.75516082
+=\frac{2\pi R^3}{3}.
+\]
+
+\taskhead{Программный результат и сравнение}
+Использована трёхмерная формула средних прямоугольников.
+При $n$ отрезках по каждой координате шаги равны
+$h_r=2/n$, $h_\theta=2\pi/n$, $h_\phi=\pi/(2n)$; значения $g$ вычисляются
+в центрах всех $n^3$ ячеек.
+Пример вызова демонстрационной функции:
+\begin{lstlisting}[style=commands]
+from solution import midpoint_sphere
+
+print(midpoint_sphere(8))               # 13.294336916464959
+print(midpoint_sphere(8, volume=True))  # 16.716551183195946
+\end{lstlisting}
+Для результата $I_n$ абсолютная ошибка равна $\Delta_n=|I_n-I|$,
+относительная --- $\delta_n=\Delta_n/|I|$.
+Например, при $n=8$:
+\[
+\Delta_8=\left|13.294336916464959-\frac{64\pi}{15}\right|
+\approx0.10979174,\qquad
+\delta_8\approx\frac{0.10979174}{13.40412866}=0.00819089.
+\]
+Ошибки рассчитаны до округления. Результаты приведены
+в таблицах~\ref{tab:integrals_2.3} и~\ref{tab:volume_2.3} (для объема);
+$h=1/n$ --- нормированный шаг.
+\begin{table}[H]
+\centering\small
+\caption{Сравнение численного интеграла с $I=\frac{64\pi}{15}$}
+\label{tab:integrals_2.3}
+\begin{tabular}{|r|r|r|r|r|}\hline
+$n$ & $h$ & $I_n$ & $\Delta_n$ & $\delta_n$\\\hline
+8 & 0.125000 & 13.294336916464959 & 0.10979174 & 0.00819089 \\
+16 & 0.062500 & 13.376653566484435 & 0.02747509 & 0.00204975 \\
+32 & 0.031250 & 13.397258187969022 & 0.00687047 & 0.00051256 \\
+64 & 0.015625 & 13.402410932561885 & 0.00171772 & 0.00012815 \\
+\hline\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Сравнение численного объема с $V=\frac{16\pi}{3}$}
+\label{tab:volume_2.3}
+\begin{tabular}{|r|r|r|r|r|}\hline
+$n$ & $h$ & $V_n$ & $\Delta_n$ & $\delta_n$\\\hline
+8 & 0.125000 & 16.716551183195946 & 0.03860964 & 0.00230434 \\
+16 & 0.062500 & 16.745522469212663 & 0.00963835 & 0.00057525 \\
+32 & 0.031250 & 16.752752109390713 & 0.00240871 & 0.00014376 \\
+64 & 0.015625 & 16.754558696550927 & 0.00060212 & 0.00003594 \\
+\hline\end{tabular}
+\end{table}
+
+\taskhead{Графическая проверка}
+На рисунке~\ref{fig:sphere} показана область интегрирования с равным
+масштабом пространственных осей. На рисунках~\ref{fig:error_2.3} и~\ref{fig:volume_error}
+представлена зависимость абсолютной ошибки от шага в логарифмическом масштабе.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.67\linewidth]{figures/sphere.pdf}
+\caption{Половина шара при $R=2$}
+\label{fig:sphere}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{figures/integration_error_2_3.pdf}
+\caption{Абсолютная ошибка метода средних прямоугольников}
+\label{fig:error_2.3}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{figures/volume_error.pdf}
+\caption{Абсолютная ошибка метода средних прямоугольников при расчете объема}
+\label{fig:volume_error}
+\end{figure}
+\taskhead{Вывод}
+Как и в пункте 2.2, при удвоении числа разбиений ошибка уменьшается в четыре раза.
+Однако в данном случае при различных значениях $n$ получились разные значения интеграла при расчете объема,
+что можно объяснить тем, что, в отличие от предыдущего пункта, подынтегральная функция не является линейной.
 
 \end{document}
