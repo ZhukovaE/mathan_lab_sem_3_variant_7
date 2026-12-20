@@ -601,12 +601,208 @@ def run_analytical_checks():
         print(f"      {u0:4.2f} {u0/(1-u0):7.2f} {lam/(mu*u0):7.2f} {A:7.2f} {A/4:7.2f}")
 
 
+# 3.5.1–3.5.4. Проверка прогнозов и регулятора
+
+def run_checks_35():
+    lam, mu, c = sol.LAMBDA, sol.MU1, 10.
+    s = mu * c - lam
+    colors = ("#136c82", "#cc592d", "#614692")
+    folder = Path("figures")
+    folder.mkdir(exist_ok=True)
+
+    def save_pair(fig, name, xlabel):
+        for ax in fig.axes:
+            ax.set_xlabel(xlabel)
+            ax.grid(alpha=0.25)
+            ax.legend(frameon=False, fontsize=9)
+        fig.savefig(folder / f"task35_{name}.png", dpi=190)
+        plt.close(fig)
+
+    def compare(name, exact, estimate):
+        err = abs(estimate - exact)
+        print(f"{name}: точное={exact:.12g}, численное={estimate:.12g}, "
+              f"Δ={err:.5g}, δ={err/abs(exact):.5g}")
+
+    def delay(x):
+        return 1 / (mu * x[1] - x[0])
+
+    # 3.5.1. Только положительные шаги, меньшие запаса s.
+    fig, (left, right) = plt.subplots(1, 2, figsize=(10, 3.8), layout="constrained")
+    hs = np.array([m * 10.**p for p in range(-12, 1) for m in range(1, 10)] + [10.])
+    exact = 1 / s**2
+    for central, label, color in zip((False, True), ("Правая", "Центральная"), colors):
+        values = np.array([sol.partial(delay, [lam, c], 0, h, central) for h in hs])
+        errors = abs(values - exact)
+        j = np.argmin(errors)
+        compare(f"{label} разность, h={hs[j]:g}", exact, values[j])
+        left.loglog(hs, errors, color=color, label=label)
+        left.scatter(hs[j], errors[j], color=color, zorder=3)
+    left.set(title=r"Ошибка производной $\partial T/\partial \lambda$",
+             ylabel="Абсолютная ошибка, с²/запрос")
+
+    # 3.5.2. Постепенно добавляем члены ряда при росте трафика.
+    h = np.arange(1, 1000) * s / 1000
+    actual = 1 / (s - h)
+    forecast = np.full_like(h, 1 / s)
+    for m in (1, 2, 3):
+        forecast += (h / s)**m / s
+        compare(f"P{m} при h=s/2, мс", 1000 * actual[499], 1000 * forecast[499])
+        right.semilogy(h, 1000 * abs(forecast - actual), color=colors[m-1],
+                       label=f"Порядок {m}")
+    for j in (749, 998):  # Сравниваем P₃ и точную задержку ещё в двух узлах.
+        compare(f"P3 при h={h[j]:g}, мс", 1000 * actual[j], 1000 * forecast[j])
+    right.set(title="Ошибка прогноза задержки", ylabel="Абсолютная ошибка, мс")
+    save_pair(fig, "errors", "Приращение h, запросов/с")
+
+    # 3.5.3. Рост быстрой моды к концу 40 шагов.
+    u0, k = 0.75, 4.
+    q_star, c_star = u0 / (1 - u0), lam / (mu * u0)
+    A = lam * (1 - u0)**2 / u0
+    nu = np.roots([1, A, k * A])
+    dt_max = min(-2 * nu.real / abs(nu)**2)
+    for q0 in (3.01, 3.001):
+        def unstable(dt):
+            q, _ = sol.euler(lam, mu, u0, k, q0, c_star, dt, 40)
+            return abs(q[40] - q_star) >= abs(q[20] - q_star)
+
+        limit = sol.bisect_threshold(unstable, 0.075, 0.081, 1e-9)
+        compare(f"Граница шага, с, q(0)={q0}", dt_max, limit)
+
+    fig, (left, right) = plt.subplots(1, 2, figsize=(10, 3.6), layout="constrained")
+    for dt, color in zip((0.081, 0.077), colors[1::-1]):
+        t = dt * np.arange(41)
+        q, resource = sol.euler(lam, mu, u0, k, 3.01, c_star, dt, 40)
+        for ax, y in ((left, q), (right, resource)):
+            ax.plot(t, y, ".-", lw=1.2, ms=4, color=color, label=f"Δt = {dt} с")
+    left.set(title="Очередь", ylabel="q(t), запросы")
+    right.set(title="Ресурс", ylabel="c(t), реплики")
+    save_pair(fig, "euler", "Время t, с")
+
+    # 3.5.4. Ищем два перехода через c* при разных шагах и допусках.
+    for u0 in (0.6, 0.75, 0.9):
+        q0 = 0.99 * u0 / (1 - u0)
+        c_star = lam / (mu * u0)
+        k_star = lam * (1 - u0)**2 / (4 * u0)
+        for dt, tol in ((0.001, 1e-8), (0.0005, 1e-8), (0.0005, 1e-6)):
+            def detected(k):
+                _, resource = sol.euler(lam, mu, u0, k, q0, 1.0001 * c_star,
+                                        dt, round(12 / dt))
+                return sol.has_oscillations(resource, c_star, tol)
+
+            limit = sol.bisect_threshold(detected, 0.5, 35., 1e-4)
+            compare(f"k*, 1/с, u₀={u0}, Δt={dt}, допуск={tol:g}", k_star, limit)
+
+    fig, (left, right) = plt.subplots(1, 2, figsize=(10, 3.6), layout="constrained")
+    u0, dt = 0.75, 0.0005
+    c_star = lam / (mu * u0)
+    for k, color in zip((7.5, 12.), colors):
+        _, resource = sol.euler(lam, mu, u0, k, 2.97, 1.0001 * c_star, dt, 1600)
+        z = (resource - c_star) / (resource[0] - c_star)
+        for ax in (left, right):
+            ax.plot(dt * np.arange(len(z)), z, color=color, lw=2, label=f"k = {k:g} с⁻¹")
+    for ax in (left, right):
+        ax.axhline(0, color="0.35", lw=0.9, ls="--")
+    left.set(title="Отклонение ресурса при $u_0=0.75$", ylabel=r"$(c-c^*)/(c(0)-c^*)$")
+    right.set(title="Повторное пересечение", xlim=(0.24, 0.79), ylim=(-0.13, 0.14))
+    save_pair(fig, "flapping", "Время t, с")
+
+
+def run_resource_descent():
+    # 3.4 и 3.5.5. Теоретический ответ и две траектории спуска.
+    loads = sol.LAMBDA / np.array([sol.MU1, sol.MU2])
+    exact = loads + np.sqrt(sol.B_COST / sol.A_COST * loads)
+    fixed = loads + (22 - loads.sum()) * np.sqrt(loads) / np.sqrt(loads).sum()
+    print("Без ограничения:", exact, "Φ =", sol.resource_cost(exact))
+    print("При N=22:", fixed, "Φ =", sol.resource_cost(fixed))
+    print("Исходные настройки:", sol.U_START, sol.K_START)
+
+    fig, (left, right) = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
+    x, y = np.meshgrid(np.linspace(9.7, 17.4, 400), np.linspace(8.7, 10.55, 240))
+    lines = left.contour(x, y, sol.resource_cost((x, y)),
+                         levels=[30.45, 30.6, 31, 32, 34, 38, 42, 48],
+                         colors="#8b9fad", linewidths=0.9)
+    left.clabel(lines, fmt="%g", fontsize=8)
+    for dec, label, color in [(False, "Постоянный шаг", "#136c82"),
+                              (True, "Убывающий шаг", "#cc592d")]:
+        path = sol.resource_descent(dec)
+        point = path[-1]
+        errors = np.max(abs(path - exact), axis=1)
+        print(f"{label}: {len(path)-1} шагов, c=({point[0]:.10f}, {point[1]:.10f}), "
+              f"Φ={sol.resource_cost(point):.12f}, Δc={errors[-1]:.4g}, "
+              f"δc={errors[-1]/max(exact):.4g}, ΔΦ={abs(sol.resource_cost(point)-sol.resource_cost(exact)):.4g}")
+        left.plot(*path.T, ".-", ms=4, color=color, label=label)
+        right.semilogy(errors, color=color, label=label)
+    left.plot(10, 10, "ko", ms=5, label="Старт")
+    left.plot(*exact, "*", color="#372763", ms=13, label="Минимум")
+    left.set(title="Линии уровня затрат Φ", xlabel="Ресурс первого звена, реплики",
+             ylabel="Ресурс второго звена, реплики")
+    right.set(title="Сходимость спуска", xlabel="Число шагов",
+              ylabel=r"$\|c^{(n)}-c^*\|_\infty$, реплики")
+    left.legend(ncol=2, loc="lower center", fontsize=8)
+    right.legend(frameon=False, fontsize=9)
+    right.grid(alpha=0.25)
+    fig.savefig("figures/task35_descent.png", dpi=190)
+    plt.close(fig)
+
+
+def run_daily_experiment():
+    # 3.6. Каждый узел сетки соответствует отдельному моделированию суток.
+    from concurrent.futures import ThreadPoolExecutor
+
+    dt = 0.0025
+    path, norm = sol.tune_controller(dt)
+    u, k, costs = path.T
+    print(f"Спуск за {len(path)-1} шагов, норма градиента {norm:.6g}")
+    for j in range(len(path)):
+        print(f"{j:2d}  u₀={u[j]:.10f}  k={k[j]:.8f}  Φ={costs[j]:.12f}")
+    print(f"Экономия {costs[0]-costs[-1]:.9g} ({100*(1-costs[-1]/costs[0]):.8f}%)")
+    for step in (2*dt, dt, dt/2):
+        for j in (0, -1):
+            avg, qmin, qmax, cmin, cmax = sol.simulate_day(u[j], k[j], step)
+            print(f"Δt={step:g}, k={k[j]:.5f}: Φ={avg:.12f}, "
+                  f"q=[{qmin:.6f}, {qmax:.6f}], c=[{cmin:.6f}, {cmax:.6f}]")
+    print("Построение линий уровня, 17 × 17 суточных прогонов...", flush=True)
+    x, y = np.meshgrid(np.linspace(0.6795, 0.6803, 17), np.linspace(9, 81, 17))
+
+    def daily_cost(u0, rate):
+        return sol.simulate_day(u0, rate, dt)[0]
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        values = list(pool.map(daily_cost, x.flat, y.flat))
+    excess = 1e6 * (np.array(values).reshape(x.shape) - costs[-1])
+    if not np.isfinite(excess).all():
+        raise ValueError("Недопустимая траектория на сетке")
+    fig, (left, right) = plt.subplots(1, 2, figsize=(10, 4.2), layout="constrained",
+                                      gridspec_kw={"width_ratios": [1.32, 1]})
+    lines = left.contour(x, y, excess, levels=[0.1, 0.5, 1, 2, 4, 7, 10, 15, 20],
+                         colors="#608897", linewidths=1)
+    left.clabel(lines, fmt="%g", fontsize=8)
+    left.plot(u, k, "o-", lw=2, ms=4, color="#cc592d", label="Спуск")
+    left.plot(u[0], k[0], "ko", ms=6, label="Старт")
+    left.plot(u[-1], k[-1], "*", ms=13, color="#372763", label="Итог")
+    left.set(title=r"Линии уровня $10^6(\overline{\Phi}-\overline{\Phi}_{\mathrm{min}})$",
+             xlabel=r"Целевая загрузка $u_0$", ylabel=r"Скорость реакции $k$, с⁻¹")
+    left.set_xticks(np.arange(0.6796, 0.68031, 0.0002))
+    left.ticklabel_format(useOffset=False, axis="x")
+    left.legend(ncol=3, loc="upper center", fontsize=8)
+    right.plot(1e6 * (costs[0] - costs), "o-", ms=4, color="#136c82")
+    right.set(title="Снижение средних затрат", xlabel="Число шагов",
+              ylabel=r"$10^6(\overline{\Phi}_{0}-\overline{\Phi}_j)$")
+    right.set_xticks(range(0, len(path), 2))
+    right.grid(alpha=0.25)
+    fig.savefig("figures/task36_descent.png", dpi=190)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--task3", action="store_true", help="Аналитические результаты 3.1–3.3")
+    parser.add_argument("--task3", action="store_true", help="Только задание 3")
     if parser.parse_args().task3:
         run_analytical_checks()
+        run_checks_35()
+        run_resource_descent()
+        run_daily_experiment()
     else:
         main()
