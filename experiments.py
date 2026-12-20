@@ -1,3 +1,9 @@
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+import solution as sol
 from solution import f, midpoint, trapezoid, g, g_rotation, midpoint_3d, g_volume
 
 def main():
@@ -551,5 +557,56 @@ def main():
 
         plt.show()
 
+
+# 3.1–3.3. Аналитические результаты варианта 7
+
+def plot_levels():
+    """3.1. При постоянном времени ответа постоянен запас мощности."""
+    lam = np.linspace(240, 450, 300)
+    colors = ("#614692", "#cc592d", "#136c82", "#41753c", "#765742")
+    fig, ax = plt.subplots(figsize=(8.6, 4.2), layout="constrained")
+    for ms, color in zip((10, 15, 25, 50, 100), colors):
+        resource = (lam + 1000 / ms) / 40
+        ax.plot(lam, resource, lw=2.3 if ms == 25 else 1.4, color=color, label=f"{ms} мс")
+    ax.scatter(360, 10, s=56, c="#151922", edgecolor="white", zorder=5)
+    ax.annotate("Рабочая точка (360, 10)", xy=(360, 10), xytext=(270, 12.5),
+                arrowprops=dict(arrowstyle="->", color="#151922", shrinkB=5))
+    ax.set(title="Линии уровня задержки при μ = 40", xlabel="Поток λ, запросов/с",
+           ylabel="Ресурс c, реплики", xlim=(240, 450))
+    ax.legend(loc="lower right", title="Задержка T", fontsize=9)
+    ax.grid(alpha=0.25)
+    Path("figures").mkdir(exist_ok=True)
+    fig.savefig("figures/task31_levels.png", dpi=190)
+    plt.close(fig)
+
+
+def run_analytical_checks():
+    """Подстановки варианта 7 для 3.1–3.3."""
+    lam, mu, c = sol.LAMBDA, sol.MU1, 10.
+    s = mu * c - lam
+    print(f"3.1. s={s:g}, ρ={lam/(mu*c):g}, q*={lam/s:g}, T={1000/s:g} мс")
+    print(f"Эластичности: Eλ={lam/s:g}, Ec={-mu*c/s:g}")
+    plot_levels()
+
+    # Одновременное изменение потока и ресурса в 3.2.4.
+    dlam, dc = 20., 0.1
+    d = dlam - mu * dc
+    first = 1/s + d/s**2
+    second = first + d**2/s**3
+    print(f"3.2. T₁={1000*first:g}, T₂={1000*second:g}, точно {1000/(s-d):.6f} мс")
+
+    print("3.3.    u₀      q*      c*       A      k*")
+    for u0 in (0.6, 0.75, 0.9):
+        A = lam * (1 - u0)**2 / u0
+        print(f"      {u0:4.2f} {u0/(1-u0):7.2f} {lam/(mu*u0):7.2f} {A:7.2f} {A/4:7.2f}")
+
+
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--task3", action="store_true", help="Аналитические результаты 3.1–3.3")
+    if parser.parse_args().task3:
+        run_analytical_checks()
+    else:
+        main()
