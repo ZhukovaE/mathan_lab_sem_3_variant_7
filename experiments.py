@@ -1,15 +1,26 @@
 from pathlib import Path
+from functools import partial
 
 import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 import numpy as np
 
 import solution as sol
 from solution import f, midpoint, trapezoid, g, g_rotation, midpoint_3d, g_volume
 
-def main():
-    import matplotlib.pyplot as plt
-    import os
-    import numpy as np
+# Параметры варианта для экспериментов.
+A, B, C = 3, 2, 1
+RADIUS, HEIGHT = 2, 3
+ALPHA = np.pi / 3
+N_2D = (4, 8, 16, 32, 64)
+N_3D = (8, 16, 32, 64)
+C0 = 10.
+DELTA_LAM, DELTA_C = 20., 0.1
+N_TOTAL = 22
+
+
+def run_integrals():
+    Path("figures").mkdir(exist_ok=True)
 
     plt.figure(figsize=(6, 5))
 
@@ -37,21 +48,19 @@ def main():
     plt.title("Прямоугольная область интегрирования")
 
     # Сохранение рисунка
-    os.makedirs("figures", exist_ok=True)
     plt.savefig("figures/rectangle.png", dpi=300)
 
-    plt.show()
+    plt.close()
 
-    a = 3
-    b = 2
-    I_exact = 35
+    a, b = A, B
+    I_exact = A**3*B/3 + A**2*B**2/4 + A*B**3/3
 
     # Подынтегральная функция
 
     # Метод средних прямоугольников
 
     # Численное вычисление интеграла
-    n_values = [4, 8, 16, 32, 64]
+    n_values = N_2D
     midpoint_errors = []
 
     print(f"{'n':>4} {'hx':>10} {'hy':>10} "
@@ -75,9 +84,8 @@ def main():
               f"{result:15.9f} {I_exact:8.2f} "
               f"{abs_error:15.9f} {rel_error:16.9f}")
 
-    a = 3
-    b = 2
-    I_exact = 35
+    a, b = A, B
+    I_exact = A**3*B/3 + A**2*B**2/4 + A*B**3/3
 
     # Подынтегральная функция
 
@@ -86,7 +94,7 @@ def main():
 
 
     # Численное вычисление интеграла
-    n_values = [4, 8, 16, 32, 64]
+    n_values = N_2D
     trapezoid_errors = []
 
     print(f"{'n':>4} {'hx':>10} {'hy':>10} "
@@ -110,14 +118,14 @@ def main():
               f"{result:15.9f} {I_exact:8.2f} "
               f"{abs_error:15.9f} {rel_error:16.9f}")
 
-    I2_exact = 5
+    I2_exact = A*B*(A+B)/6
 
     # Преобразованная подынтегральная функция
 
     # Метод средних прямоугольников
 
     # Численное вычисление интеграла
-    n_values = [4, 8, 16, 32, 64]
+    n_values = N_2D
     midpoint_errors_I2 = []
 
     print(f"{'n':>4} {'hξ':>10} {'hη':>10} "
@@ -128,7 +136,7 @@ def main():
         h_xi = 1 / n
         h_eta = 1 / n
 
-        result = midpoint(g, 1, 1, n)
+        result = midpoint(partial(g, a=A, b=B), 1, 1, n)
 
         abs_error = abs(I2_exact - result)
         rel_error = abs_error / abs(I2_exact) * 100
@@ -139,14 +147,14 @@ def main():
               f"{result:15.9f} {I2_exact:8.2f} "
               f"{abs_error:15.9f} {rel_error:16.9f}")
 
-    I2_exact = 5
+    I2_exact = A*B*(A+B)/6
 
     # Преобразованная подынтегральная функция
 
     # Метод трапеций
 
     # Численное вычисление интеграла
-    n_values = [4, 8, 16, 32, 64]
+    n_values = N_2D
     trapezoid_errors_I2 = []
 
     print(f"{'n':>4} {'hξ':>10} {'hη':>10} "
@@ -157,7 +165,7 @@ def main():
         h_xi = 1 / n
         h_eta = 1 / n
 
-        result = trapezoid(g, 1, 1, n)
+        result = trapezoid(partial(g, a=A, b=B), 1, 1, n)
 
         abs_error = abs(I2_exact - result)
         rel_error = abs_error / abs(I2_exact) * 100
@@ -168,11 +176,7 @@ def main():
               f"{result:15.9f} {I2_exact:8.2f} "
               f"{abs_error:15.9f} {rel_error:16.9f}")
 
-    import numpy as np
-    import matplotlib.pyplot as plt
-    import os
 
-    os.makedirs("figures", exist_ok=True)
 
     x = np.linspace(0, 3, 100)
     y = 2 - 2 * x / 3
@@ -206,15 +210,11 @@ def main():
     plt.tight_layout()
 
     plt.savefig("figures/triangle.png", dpi=300)
-    plt.show()
+    plt.close()
 
-    import numpy as np
-    import matplotlib.pyplot as plt
-    import os
 
-    os.makedirs("figures", exist_ok=True)
 
-    n_values = np.array([4, 8, 16, 32, 64])
+    n_values = np.array(N_2D)
 
     # Шаг сетки
     h = 3 / n_values
@@ -243,15 +243,11 @@ def main():
     plt.tight_layout()
 
     plt.savefig("figures/error_I1.png", dpi=300)
-    plt.show()
+    plt.close()
 
-    import numpy as np
-    import matplotlib.pyplot as plt
-    import os
 
-    os.makedirs("figures", exist_ok=True)
 
-    n_values = np.array([4, 8, 16, 32, 64])
+    n_values = np.array(N_2D)
 
     # Шаг сетки
     h = 1 / n_values
@@ -280,17 +276,12 @@ def main():
     plt.tight_layout()
 
     plt.savefig("figures/error_I2.png", dpi=300)
-    plt.show()
+    plt.close()
 
-    import numpy as np
-    import matplotlib.pyplot as plt
-    from mpl_toolkits.mplot3d.art3d import Poly3DCollection
-    import os
 
-    os.makedirs("figures", exist_ok=True)
 
-    a, b, c = 3, 2, 1
-    alpha = np.pi / 3
+    a, b, c = A, B, C
+    alpha = ALPHA
 
     # Вершины параллелепипеда в новых координатах
     vertices_new = np.array([
@@ -363,17 +354,17 @@ def main():
 
     plt.tight_layout()
     plt.savefig("figures/rotation_domains.png", dpi=300)
-    plt.show()
+    plt.close()
 
-    a, b, c = 3, 2, 1
-    I_rotation_exact = 28
+    a, b, c = A, B, C
+    I_rotation_exact = A*B*C*(A*A+B*B+C*C)/3
 
     # Преобразованная подынтегральная функция
 
     # Трёхмерный метод средних прямоугольников
 
     # Численное вычисление интеграла
-    n_values = [8, 16, 32, 64]
+    n_values = N_3D
     rotation_errors = []
 
     print(f"{'n':>4} {'h1':>10} {'h2':>10} {'h3':>10} "
@@ -396,11 +387,7 @@ def main():
               f"{result:15.9f} {I_rotation_exact:8.2f} "
               f"{abs_error:15.9f} {rel_error:16.9f}")
 
-    import numpy as np
-    import matplotlib.pyplot as plt
-    import os
 
-    os.makedirs("figures", exist_ok=True)
 
     # Нормированные шаги сетки
     h_values = 1 / np.array(n_values, dtype=float)
@@ -428,7 +415,7 @@ def main():
     plt.tight_layout()
 
     plt.savefig("figures/error_rotation.png", dpi=300)
-    plt.show()
+    plt.close()
 
     # Проверка объёма области (задание 2.1)
     print("\nПроверка объёма:")
@@ -436,126 +423,137 @@ def main():
         volume = midpoint_3d(g_volume, a, b, c, n)
         print(f"n={n}: V={volume:.9f}, точное={a*b*c}, ошибка={abs(volume-a*b*c):.9f}")
 
-    # Область интегрирования: половина цилиндра
-    def cylinder():
-        R = 2.0
-        H = 3.0
-        theta = np.linspace(0, np.pi, 50)
-        z = np.linspace(0, H, 50)
-        r = np.linspace(0, R, 50)
+    run_curved_integrals()
 
-        fig = plt.figure(figsize=(8, 6))
-        ax = fig.add_subplot(111, projection='3d')
 
-        Theta, Z = np.meshgrid(theta, z)
-        X_curved = R * np.cos(Theta)
-        Y_curved = R * np.sin(Theta)
-        ax.plot_surface(X_curved, Y_curved, Z, color='royalblue', alpha=0.5)
+# 2.2–2.3. Геометрия, численные таблицы и графики ошибок.
+def cylinder(R, H):
+    theta = np.linspace(0, np.pi, 50)
+    z = np.linspace(0, H, 50)
+    r = np.linspace(0, R, 50)
 
-        X_flat, Z_flat = np.meshgrid(np.linspace(-R, R, 50), z)
-        Y_flat = np.zeros_like(X_flat)
-        ax.plot_surface(X_flat, Y_flat, Z_flat, color='cornflowerblue', alpha=0.5)
+    fig = plt.figure(figsize=(8, 6))
+    ax = fig.add_subplot(111, projection='3d')
 
-        R_grid, Theta_grid = np.meshgrid(r, theta)
-        X_cap = R_grid * np.cos(Theta_grid)
-        Y_cap = R_grid * np.sin(Theta_grid)
+    Theta, Z = np.meshgrid(theta, z)
+    X_curved = R * np.cos(Theta)
+    Y_curved = R * np.sin(Theta)
+    ax.plot_surface(X_curved, Y_curved, Z, color='royalblue', alpha=0.5)
 
-        ax.plot_surface(X_cap, Y_cap, np.zeros_like(X_cap), color='steelblue', alpha=0.5)
-        ax.plot_surface(X_cap, Y_cap, np.full_like(X_cap, H), color='steelblue', alpha=0.5)
+    X_flat, Z_flat = np.meshgrid(np.linspace(-R, R, 50), z)
+    Y_flat = np.zeros_like(X_flat)
+    ax.plot_surface(X_flat, Y_flat, Z_flat, color='cornflowerblue', alpha=0.5)
 
-        ax.set_box_aspect([2 * R, R, H])
-        ax.set_xlabel('X')
-        ax.set_ylabel('Y')
-        ax.set_zlabel('Z')
-        ax.tick_params(axis="x", labelsize=8)
-        ax.tick_params(axis="y", labelsize=8)
-        ax.tick_params(axis="z", labelsize=8)
-        ax.set_title('Область интегрирования: половина цилиндра')
+    R_grid, Theta_grid = np.meshgrid(r, theta)
+    X_cap = R_grid * np.cos(Theta_grid)
+    Y_cap = R_grid * np.sin(Theta_grid)
 
-        plt.show()
+    ax.plot_surface(X_cap, Y_cap, np.zeros_like(X_cap), color='steelblue', alpha=0.5)
+    ax.plot_surface(X_cap, Y_cap, np.full_like(X_cap, H), color='steelblue', alpha=0.5)
 
-    # График зависимости абсолютной ошибки от нормированного шага h = 1/n
-    def integration_error():
-        x = [1 / 8, 1 / 16, 1 / 32, 1 / 64]
-        y = [0.29452431, 0.07363108, 0.01840777, 0.00460194]
+    # Выделим радиус основания, высоту и плоскость сечения.
+    ax.set(xlim=(-R, R), ylim=(0, R), zlim=(0, H), xlabel="x", ylabel="y", zlabel="z")
+    ax.set_box_aspect([2 * R, R, H])
+    ax.set_proj_type("ortho")
+    ax.view_init(elev=24, azim=-62)
+    ax.set(xticks=np.arange(-R, R+1), yticks=np.arange(R+1), zticks=np.arange(H+1))
+    ax.tick_params(labelsize=10)
+    edge = dict(color="#9b3519", lw=2.2, marker="o", ms=4, zorder=10)
+    ax.plot([0, R], [0, 0], [H, H], **edge)
+    ax.plot([-R, -R], [0, 0], [0, H], **edge)
+    label = dict(ha="center", va="center", fontsize=13, zorder=11,
+                 bbox=dict(facecolor="white", alpha=0.94, edgecolor="none", pad=2))
+    ax.text(0.5*R, 0, 1.085*H, f"$R={R}$", color=edge["color"], **label)
+    ax.text(-R, 0, 0.52*H, f"$H={H}$", color=edge["color"], **label)
+    ax.text(0, 0, H/2, "$y=0$", color="#142d56", **label)
+    ax.set_title("Область интегрирования: половина цилиндра", fontsize=14, pad=8)
 
-        plt.plot(x, y, marker="o", linestyle="-", label="Абсолютная ошибка", color="crimson")
-        plt.xscale("log")
-        plt.yscale("log")
-        plt.legend(loc='upper left', frameon=True)
-        plt.xlabel(r'Нормированный шаг $h = 1/n$')
-        plt.ylabel(r'$\Delta_n$')
-        plt.grid(True)
+    fig.savefig("figures/cylinder.pdf", bbox_inches="tight")
+    plt.close(fig)
 
-        plt.show()
 
-        # Область интегрирования: половина шара
+def sphere(R):
+    theta = np.linspace(0, 2 * np.pi, 50)
+    phi = np.linspace(0, np.pi / 2, 50)
+    r = np.linspace(0, R, 50)
 
-    def sphere():
-        R = 2.0
-        theta = np.linspace(0, 2 * np.pi, 50)
-        phi = np.linspace(0, np.pi / 2, 50)
-        r = np.linspace(0, R, 50)
+    fig = plt.figure(figsize=(8, 6))
+    ax = fig.add_subplot(111, projection='3d')
 
-        fig = plt.figure(figsize=(8, 6))
-        ax = fig.add_subplot(111, projection='3d')
+    Theta, Phi = np.meshgrid(theta, phi)
+    X = R * np.sin(Phi) * np.cos(Theta)
+    Y = R * np.sin(Phi) * np.sin(Theta)
+    Z = R * np.cos(Phi)
+    ax.plot_surface(X, Y, Z, color='royalblue', alpha=0.5)
 
-        Theta, Phi = np.meshgrid(theta, phi)
-        X = R * np.sin(Phi) * np.cos(Theta)
-        Y = R * np.sin(Phi) * np.sin(Theta)
-        Z = R * np.cos(Phi)
-        ax.plot_surface(X, Y, Z, color='royalblue', alpha=0.5)
+    R_grid, Theta_grid = np.meshgrid(r, theta)
+    X_cap = R_grid * np.cos(Theta_grid)
+    Y_cap = R_grid * np.sin(Theta_grid)
+    Z_cap = np.zeros_like(X_cap)
 
-        R_grid, Theta_grid = np.meshgrid(r, theta)
-        X_cap = R_grid * np.cos(Theta_grid)
-        Y_cap = R_grid * np.sin(Theta_grid)
-        Z_cap = np.zeros_like(X_cap)
+    ax.plot_surface(
+        X_cap, Y_cap, Z_cap,
+        color='steelblue', alpha=0.5
+    )
 
-        ax.plot_surface(
-            X_cap, Y_cap, Z_cap,
-            color='steelblue', alpha=0.5
-        )
+    ax.set(xlim=(-R, R), ylim=(-R, R), zlim=(0, R), xlabel="x", ylabel="y", zlabel="z")
+    ax.set_box_aspect([2 * R, 2 * R, R])
+    ax.set_proj_type("ortho")
+    ax.view_init(elev=27, azim=-60)
+    ax.set(xticks=np.arange(-R, R+1), yticks=np.arange(-R, R+1), zticks=np.arange(R+1))
+    ax.tick_params(labelsize=10)
+    # Экватор и радиус основания лежат в плоскости z = 0.
+    ax.plot(R*np.cos(theta), R*np.sin(theta), np.zeros_like(theta), color="#224777", lw=1.6, zorder=8)
+    ax.plot([0, R], [0, 0], [0, 0], color="#9b3519", lw=2.2, marker="o", ms=4, zorder=10)
+    label = dict(ha="center", va="center", fontsize=13, zorder=11,
+                 bbox=dict(facecolor="white", alpha=0.94, edgecolor="none", pad=2))
+    ax.text(0.50*R, 0, 0.18*R, f"$R={R}$", color="#9b3519", **label)
+    ax.text(-0.40*R, -0.30*R, 0, "$z=0$", color="#142d56", **label)
+    ax.set_title("Область интегрирования: половина шара", fontsize=14)
 
-        ax.set_box_aspect([1, 1, 0.5])
-        ax.set_xlabel('X')
-        ax.set_ylabel('Y')
-        ax.set_zlabel('Z')
-        ax.tick_params(axis="x", labelsize=8)
-        ax.tick_params(axis="y", labelsize=8)
-        ax.tick_params(axis="z", labelsize=8)
-        ax.set_title('Область интегрирования: половина шара')
+    fig.savefig("figures/sphere.pdf", bbox_inches="tight")
+    plt.close(fig)
 
-        plt.show()
 
-    # График зависимости абсолютной ошибки от нормированного шага h = 1/n
-    def integration_error_2_3():
-        x = [1 / 8, 1 / 16, 1 / 32, 1 / 64]
-        y = [0.10979174, 0.02747509, 0.00687047, 0.00171772]
+def run_curved_integrals():
+    R, H = RADIUS, HEIGHT
+    ns = np.array(N_3D)
+    cylinder(R, H)
+    sphere(R)
+    exact_cylinder = np.pi * (H*R**2/2 + H*R**4/4 + H**2*R**2/4)
+    exact_sphere = 2*np.pi*R**5/15
+    tasks = (
+        ("2.2. Цилиндрические координаты", lambda n, v: sol.midpoint_cylinder(n, volume=v, R=R, H=H),
+         exact_cylinder, np.pi*R**2*H/2, (R, np.pi, H), "integration_error.pdf"),
+        ("2.3. Сферические координаты", lambda n, v: sol.midpoint_sphere(n, volume=v, R=R),
+         exact_sphere, 2*np.pi*R**3/3, (R, 2*np.pi, np.pi/2), "integration_error_2_3.pdf"),
+    )
+    def plot_error(errors, filename, title):
+        fig, ax = plt.subplots(figsize=(7, 5))
+        errors = np.asarray(errors)
+        mask = errors > 1e-12
+        ax.loglog(1/ns[mask], errors[mask], "o-", label="Абсолютная ошибка")
+        ax.set(xlabel="Нормированный шаг h = 1/n", ylabel="Абсолютная ошибка", title=title)
+        ax.grid(True, which="both", alpha=0.3)
+        ax.legend()
+        fig.tight_layout()
+        fig.savefig(Path("figures") / filename)
+        plt.close(fig)
 
-        plt.plot(x, y, marker="o", linestyle="-", label="Абсолютная ошибка", color="salmon")
-        plt.xscale("log")
-        plt.yscale("log")
-        plt.legend(loc='upper left', frameon=True)
-        plt.xlabel(r'Нормированный шаг $h = 1/n$')
-        plt.ylabel(r'$\Delta_n$')
-        plt.grid(True)
-
-        plt.show()
-
-    # График зависимости абсолютной ошибки от нормированного шага h = 1/n при расчете объема
-    def volume_error():
-        x = [1 / 8, 1 / 16, 1 / 32, 1 / 64]
-        y = [0.03860964, 0.00963835, 0.00240871, 0.00060212]
-
-        plt.plot(x, y, marker="o", linestyle="-", label="Абсолютная ошибка", color="tomato")
-        plt.xscale("log")
-        plt.yscale("log")
-        plt.legend(loc='upper left', frameon=True)
-        plt.xlabel(r'Нормированный шаг $h = 1/n$')
-        plt.ylabel(r'$\Delta_n$')
-        plt.grid(True)
-
-        plt.show()
+    for title, compute, exact, exact_vol, lengths, filename in tasks:
+        print("\n" + title)
+        errors, volume_errors = [], []
+        print("n | h1 | h2 | h3 | I | I точное | ΔI | δI, % | V | V точное | ΔV")
+        for n in ns:
+            value, volume = compute(int(n), False), compute(int(n), True)
+            error, vol_error = abs(value-exact), abs(volume-exact_vol)
+            errors.append(error)
+            volume_errors.append(vol_error)
+            steps = " | ".join(f"{length/n:.9f}" for length in lengths)
+            print(f"{n} | {steps} | {value:.9f} | {exact:.9f} | {error:.9f} | {100*error/abs(exact):.9f} | {volume:.9f} | {exact_vol:.9f} | {vol_error:.9f}")
+        plot_error(errors, filename, title)
+        if filename == "integration_error_2_3.pdf":
+            plot_error(volume_errors, "volume_error.pdf", "Полушар: ошибка объёма")
 
 
 # 3.1–3.3. Аналитические результаты варианта 7
@@ -582,14 +580,14 @@ def plot_levels():
 
 def run_analytical_checks():
     """Подстановки варианта 7 для 3.1–3.3."""
-    lam, mu, c = sol.LAMBDA, sol.MU1, 10.
+    lam, mu, c = sol.LAMBDA, sol.MU1, C0
     s = mu * c - lam
     print(f"3.1. s={s:g}, ρ={lam/(mu*c):g}, q*={lam/s:g}, T={1000/s:g} мс")
     print(f"Эластичности: Eλ={lam/s:g}, Ec={-mu*c/s:g}")
     plot_levels()
 
     # Одновременное изменение потока и ресурса в 3.2.4.
-    dlam, dc = 20., 0.1
+    dlam, dc = DELTA_LAM, DELTA_C
     d = dlam - mu * dc
     first = 1/s + d/s**2
     second = first + d**2/s**3
@@ -604,7 +602,7 @@ def run_analytical_checks():
 # 3.5.1–3.5.4. Проверка прогнозов и регулятора
 
 def run_checks_35():
-    lam, mu, c = sol.LAMBDA, sol.MU1, 10.
+    lam, mu, c = sol.LAMBDA, sol.MU1, C0
     s = mu * c - lam
     colors = ("#136c82", "#cc592d", "#614692")
     folder = Path("figures")
@@ -711,9 +709,9 @@ def run_resource_descent():
     # 3.4 и 3.5.5. Теоретический ответ и две траектории спуска.
     loads = sol.LAMBDA / np.array([sol.MU1, sol.MU2])
     exact = loads + np.sqrt(sol.B_COST / sol.A_COST * loads)
-    fixed = loads + (22 - loads.sum()) * np.sqrt(loads) / np.sqrt(loads).sum()
+    fixed = loads + (N_TOTAL - loads.sum()) * np.sqrt(loads) / np.sqrt(loads).sum()
     print("Без ограничения:", exact, "Φ =", sol.resource_cost(exact))
-    print("При N=22:", fixed, "Φ =", sol.resource_cost(fixed))
+    print(f"При N={N_TOTAL:g}:", fixed, "Φ =", sol.resource_cost(fixed))
     print("Исходные настройки:", sol.U_START, sol.K_START)
 
     fig, (left, right) = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
@@ -794,15 +792,27 @@ def run_daily_experiment():
     plt.close(fig)
 
 
-if __name__ == "__main__":
-    import argparse
 
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--task3", action="store_true", help="Только задание 3")
-    if parser.parse_args().task3:
+def main():
+    import argparse
+    parser = argparse.ArgumentParser(description="Лабораторная по математическому анализу. Вариант 7")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--integrals", action="store_true", help="Только задания 1–2")
+    group.add_argument("--task3", action="store_true", help="Только задание 3")
+    parser.add_argument("--skip-daily", action="store_true", help="Пропустить длительный эксперимент 3.6")
+    args = parser.parse_args()
+    Path("figures").mkdir(exist_ok=True)
+    if not args.task3:
+        run_integrals()
+    if not args.integrals:
         run_analytical_checks()
         run_checks_35()
         run_resource_descent()
-        run_daily_experiment()
-    else:
-        main()
+        if not args.skip_daily:
+            run_daily_experiment()
+        else:
+            print("3.6 пропущено по флагу --skip-daily")
+
+
+if __name__ == "__main__":
+    main()

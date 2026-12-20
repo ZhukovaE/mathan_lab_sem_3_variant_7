@@ -40,8 +40,8 @@ def trapezoid(func, a, b, n):
 
     return hx * hy * total
 
-def g(xi, eta):
-    return (3 * xi + 2 * (1 - xi) * eta) * 6 * (1 - xi)
+def g(xi, eta, a=3, b=2):
+    return (a * xi + b * (1 - xi) * eta) * a * b * (1 - xi)
 
 def g_rotation(u, v, w):
     return u**2 + v**2 + w**2
@@ -67,16 +67,16 @@ def midpoint_3d(func, a, b, c, n):
 def g_volume(u, v, w):
     return 1
 
-def midpoint_cylinder(n, volume=False):
+def midpoint_cylinder(n, volume=False, R=2, H=3):
     def g(r, z):
         result = (1 + r**2 + z) * r
         return result
     r_min= 0
-    r_max = 2
+    r_max = R
     theta_min = 0
     theta_max = math.pi
     z_min = 0
-    z_max = 3
+    z_max = H
     h_1 = (r_max - r_min)/n
     h_2 = (theta_max - theta_min)/n
     h_3 = (z_max - z_min)/n
@@ -97,7 +97,7 @@ def midpoint_cylinder(n, volume=False):
     I = I * h_1 * h_2 * h_3
     return I
 
-def midpoint_sphere(n, volume=False):
+def midpoint_sphere(n, volume=False, R=2):
     def g(r, phi):
         result = r**4 * (math.cos(phi))**2 * math.sin(phi)
         return result
@@ -105,7 +105,7 @@ def midpoint_sphere(n, volume=False):
         result = r**2 * math.sin(phi)
         return result
     r_min= 0
-    r_max = 2
+    r_max = R
     theta_min = 0
     theta_max = 2 * math.pi
     phi_min = 0
@@ -318,34 +318,3 @@ def tune_controller(dt):
             raise RuntimeError("Не удалось подобрать шаг спуска")
     raise RuntimeError("Настройка регулятора не сошлась")
 
-
-if __name__ == "__main__":
-    print('-' * 50)
-    print('2.2. Цилиндрические координаты')
-    print('При n = 8:')
-    print('I =', midpoint_cylinder(8))
-    print('V =', midpoint_cylinder(8, volume=True))
-    print('При n = 16:')
-    print('I =', midpoint_cylinder(16))
-    print('V =', midpoint_cylinder(16, volume=True))
-    print('При n = 32:')
-    print('I =', midpoint_cylinder(32))
-    print('V =', midpoint_cylinder(32, volume=True))
-    print('При n = 64:')
-    print('I =', midpoint_cylinder(64))
-    print('V =', midpoint_cylinder(64, volume=True))
-    print('-' * 50)
-    print('2.3. Сферические координаты')
-    print('При n = 8:')
-    print('I =', midpoint_sphere(8))
-    print('V =', midpoint_sphere(8, volume=True))
-    print('При n = 16:')
-    print('I =', midpoint_sphere(16))
-    print('V =', midpoint_sphere(16, volume=True))
-    print('При n = 32:')
-    print('I =', midpoint_sphere(32))
-    print('V =', midpoint_sphere(32, volume=True))
-    print('При n = 64:')
-    print('I =', midpoint_sphere(64))
-    print('V =', midpoint_sphere(64, volume=True))
-    print('-' * 50)

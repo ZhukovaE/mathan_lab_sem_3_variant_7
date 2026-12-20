@@ -2,9 +2,8 @@
 \usepackage{fontspec}
 \usepackage{polyglossia}
 \setdefaultlanguage{russian}
-\setmainfont{Times New Roman}
-\setmonofont{Courier New}
-\newfontfamily\cyrillicfonttt[Script=Default]{Courier New}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+\IfFontExistsTF{Courier New}{\setmonofont{Courier New}\newfontfamily\cyrillicfonttt[Script=Default]{Courier New}}{\setmonofont{Liberation Mono}\newfontfamily\cyrillicfonttt[Script=Default]{Liberation Mono}}
 \usepackage{amsmath,amssymb,graphicx,array,longtable,booktabs,calc,etoolbox,footnote}
 \usepackage[margin=2cm]{geometry}
 \usepackage{xcolor,listings}
@@ -35,7 +34,49 @@
 }
 \begin{document}
 
-\taskhead{Порядок выполнения}
+\hypersetup{pageanchor=false,pdftitle={Математический анализ. Лабораторная работа. Вариант 7}}
+\begin{titlepage}
+\raggedright
+\vspace*{1.7cm}
+{\large\bfseries Отчёт по лабораторной работе\par}
+\textbf{По дисциплине:} Математический анализ (3 семестр)
+
+\textbf{На тему:} Численное вычисление кратных интегралов. Исследование и оптимизация динамической системы
+
+\vspace{1cm}
+\textbf{Вариант №~7}
+
+\textbf{Выполнили}
+
+{\itshape
+Низамиев Эмиль Ильнарович \textnormal{(гр.~K3241)}\\[3pt]
+Яковлева Дарья Андреевна \textnormal{(гр.~K3261)}\\[3pt]
+Зоткин Никита Евгеньевич \textnormal{(гр.~K3240)}\\[3pt]
+Жукова Елизавета Алексеевна \textnormal{(гр.~K3261)}\par}
+
+\textbf{Дата выполнения:} 20 декабря 2026 г.
+
+\vspace{0.8cm}
+\textbf{Цель работы}
+
+Вычислить двойные и тройные интегралы аналитически и численно, выяснить,
+как выбор координат и шаг сетки влияют на точность вычислений.
+Исследовать чувствительность задержки к изменениям нагрузки и ресурса,
+определить условия устойчивости регулятора и подобрать его параметры
+для снижения средних затрат при переменной нагрузке.
+
+\vspace{0.6cm}
+\textbf{Условия выполнения}
+
+Расчёты проверены в macOS~27.2.1 на Python~3.12.13 с библиотеками
+NumPy~2.5.5, Matplotlib~3.11.2 и Numba~0.68.1.
+Для воспроизведения результатов использован скрипт \texttt{experiments.py}.
+Отчёт собран в Tectonic~0.17.0 на основе XeTeX.
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\section*{Порядок выполнения}
+\addcontentsline{toc}{section}{Порядок выполнения}
 \begin{enumerate}
 \item[1] Двойные интегралы по прямоугольнику и треугольнику вычислены
 аналитически и численно методами средних прямоугольников и трапеций.
@@ -76,6 +117,62 @@
 уровня затрат и траектория спуска. Выполнена проверка при уменьшении
 шага по времени.
 \end{enumerate}
+В пункте 3.1.6* методом Лагранжа найден худший сценарий изменения задержки.
+
+\clearpage
+\tableofcontents
+\clearpage
+
+
+\section*{Воспроизведение расчётов}
+\addcontentsline{toc}{section}{Воспроизведение расчётов}
+В файле \texttt{solution.py} реализованы численные методы и модель очереди.
+Параметры варианта задаёт скрипт \texttt{experiments.py}. Он выводит
+результаты в терминал и сохраняет графики в папке \texttt{figures/}.
+В пункте~3.6 для ускорения расчётов используется Numba.
+
+Установка библиотек, запуск всех экспериментов и проверка реализации
+из корневой папки проекта в виртуальном окружении выполняются командами
+\begin{lstlisting}[style=commands]
+python -m pip install -r requirements.txt
+python experiments.py
+python -m unittest -v test_task3
+\end{lstlisting}
+
+Для запуска отдельных разделов предусмотрены следующие команды.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\texttt{python experiments.py --integrals} & Задания 1 и 2\\
+\texttt{python experiments.py --task3} & Задание 3 полностью\\
+\texttt{python experiments.py --skip-daily} & Все пункты, кроме 3.6
+\end{tabular}
+\end{center}
+
+\section*{Исходные данные варианта 7}
+\addcontentsline{toc}{section}{Исходные данные варианта 7}
+\begin{table}[H]
+\centering
+\caption{Параметры интегрирования (приложение А)}
+\label{tab:initial_a}
+\begin{tabular}{rrrrrr}\toprule
+$a$ & $b$ & $c$ & $\alpha$ & $R$ & $H$\\\midrule
+3 & 2 & 1 & $\pi/3$ & 2 & 3\\\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small
+\caption{Параметры динамической системы (приложение Б)}
+\label{tab:initial_b}
+\begin{tabular}{rrrrrrrrrr}\toprule
+$\mu$ & $\lambda$ & $c$ & $a$ & $b$ & $p$ & $\Delta\lambda$ & $\Delta c$ & $\mu_2$ & $N$\\\midrule
+40 & 360 & 10 & 1 & 2 & 0.05 & 20 & 0.1 & 60 & 22\\\bottomrule
+\end{tabular}
+\end{table}
+Параметры в таблицах~\ref{tab:initial_a} и~\ref{tab:initial_b} относятся к разным
+задачам. В них одни и те же буквы обозначают разные величины.
+Все вычисления модели выполняются в СИ, задержка в итоговых сравнениях выражается
+в миллисекундах. В дополнительном пункте 3.1.6* используется $\delta=0.02$,
+в обязательном пункте 3.2.3 --- $h=s/2$.
 
 \newpage
 \section{Численное вычисление двойных
@@ -102,9 +199,13 @@ I_1=\int_0^a\int_0^b(x^2+xy+y^2)\,dy\,dx.
 D_1=\{(x,y):0\leq x\leq3,\quad 0\leq y\leq2\}.
 \]
 
-\begin{center}
+См. рисунок~\ref{fig:rectangle}.
+\begin{figure}[H]
+\centering
 \includegraphics[width=0.85\linewidth]{figures/rectangle.png}
-\end{center}
+\caption{Прямоугольная область интегрирования}
+\label{fig:rectangle}
+\end{figure}
 
 Повторный интеграл:
 
@@ -259,9 +360,11 @@ f(x_0^*,y_0^*)=f(0.375;0.25)=
 =0.140625+0.09375+0.0625=0.296875.
 \]
 
-Аналогично я вычислила для других значений функции в центрах остальных ячеек.
+Аналогично вычисляем значения функции в центрах остальных ячеек.
 
+Результаты приведены в таблице~\ref{tab:rect_mid_nodes}.
 \begin{longtable}[]{@{}lrrrr@{}}
+\caption{Значения функции в центрах ячеек прямоугольника, $n=4$}\label{tab:rect_mid_nodes}\\
 \toprule\noalign{}
 \(y_j^*\backslash x_i^*\) & 0.375 & 1.125 & 1.875 & 2.625 \\
 \midrule\noalign{}
@@ -300,13 +403,13 @@ I_{1,\text{ср}}^{(4)}=
 =0.375\cdot92.25=34.59375.
 \]
 
-Таким образом, при \(n=4\) я получила:
+Таким образом, при \(n=4\) получаем:
 
 \[
 {I_{1,\text{ср}}^{(4)}=34.59375.}
 \]
 
-Сравню полученное численное значение интеграла с точным аналитическим
+Сравним полученное численное значение интеграла с точным аналитическим
 значением \(I_1=35\).
 
 \textbf{Абсолютная погрешность:}
@@ -332,11 +435,11 @@ I_{1,\text{ср}}^{(4)}=
 \]
 
 Таким образом, при \(n=4\) абсолютная погрешность составляет
-\(0.40625\), а относительная - приблизительно \(1.160714\%\).
+\(0.40625\), а относительная --- приблизительно \(1.160714\%\).
 
 \textbf{Программная реализация метода средних прямоугольников}
 
-Выполню численное вычисление интеграла при \(n=4,8,16,32,64\) с
+Выполним численное вычисление интеграла при \(n=4,8,16,32,64\) с
 использованием Python.
 
 \subsubsection{Метод
@@ -403,7 +506,7 @@ y_0=0,\quad y_1=0.5,\quad y_2=1,
 (n+1)^2=5^2=25.
 \]
 
-Вычислю значения подынтегральной функции
+Вычислим значения подынтегральной функции
 
 \[
 f(x,y)=x^2+xy+y^2
@@ -423,7 +526,9 @@ f(0.75,0.5)=0.75^2+0.75\cdot0.5+0.5^2
 
 Аналогично для других значений функции в остальных узлах сетки.
 
+Результаты приведены в таблице~\ref{tab:rect_trap_nodes}.
 \begin{longtable}[]{@{}lrrrrr@{}}
+\caption{Значения функции в узлах прямоугольной сетки, $n=4$}\label{tab:rect_trap_nodes}\\
 \toprule\noalign{}
 \(y\backslash x\) & 0 & 0.75 & 1.5 & 2.25 & 3 \\
 \midrule\noalign{}
@@ -473,9 +578,11 @@ w_1=w_2=w_3=1.
   внутренние узлы имеют вес \(1\).
 \end{itemize}
 
-Составлю таблицу весов узлов сетки.
+Составим таблицу весов узлов сетки.
 
+Результаты приведены в таблице~\ref{tab:rect_weights}.
 \begin{longtable}[]{@{}lrrrrr@{}}
+\caption{Веса узлов прямоугольной сетки, $n=4$}\label{tab:rect_weights}\\
 \toprule\noalign{}
 \(y\backslash x\) & 0 & 0.75 & 1.5 & 2.25 & 3 \\
 \midrule\noalign{}
@@ -531,7 +638,7 @@ S_3=1.1875+3.25+6.4375+
 S=\frac{1}{4}S_1+\frac{1}{2}S_2+S_3.
 \]
 
-Подставлю полученные значения:
+Подставим полученные значения:
 
 \[
 S=\frac{1}{4}\cdot32+
@@ -562,7 +669,7 @@ S=95.5.
 h_xh_y=0.375.
 \]
 
-Подставлю полученные значения в формулу:
+Подставим полученные значения в формулу:
 
 \[
 I_{1,\text{тр}}^{(4)}=h_xh_y\cdot S.
@@ -579,7 +686,7 @@ I_{1,\text{тр}}^{(4)}=0.375\cdot95.5.
 {I_{1,\text{тр}}^{(4)}=35.8125.}
 \]
 
-Сравню полученное приближённое значение интеграла с точным значением:
+Сравним полученное приближённое значение интеграла с точным значением:
 
 \[
 I_1=35,
@@ -609,7 +716,7 @@ I_{1,\text{тр}}^{(4)}=35.8125.
 \approx2.321429\%.
 \]
 
-Таким образом, при \(n=4\) получаю:
+Таким образом, при \(n=4\) получаем:
 
 \[
 {\Delta I=0.8125,}
@@ -645,7 +752,7 @@ a=3,\qquad b=2.
 
 \textbf{Решение:}
 
-Подставлю значения параметров:
+Подставим значения параметров:
 
 \[
 D=\left\{x\geq0,\quad y\geq0,\quad
@@ -658,7 +765,7 @@ D=\left\{x\geq0,\quad y\geq0,\quad
 \frac{x}{3}+\frac{y}{2}=1.
 \]
 
-Выражаю \(y\):
+Выразим \(y\):
 
 \[
 \frac{y}{2}=1-\frac{x}{3},
@@ -675,7 +782,7 @@ y=2-\frac{2x}{3}.
 A(0;0),\qquad B(3;0),\qquad C(0;2).
 \]
 
-Определяю пределы интегрирования.
+Определим пределы интегрирования.
 
 По оси \(x\) область ограничена значениями:
 
@@ -698,7 +805,7 @@ I_2=\int_0^3\int_0^{2-\frac{2x}{3}}
 (x+y)\,dy\,dx.
 \]
 
-Сначала вычислю внутренний интеграл по \(y\), считая \(x\) постоянной
+Сначала вычислим внутренний интеграл по \(y\), считая \(x\) постоянной
 величиной:
 
 \[
@@ -706,7 +813,7 @@ I_2=\int_0^3\int_0^{2-\frac{2x}{3}}
 \left[xy+\frac{y^2}{2}\right]_0^{2-\frac{2x}{3}}.
 \]
 
-Подставляю верхний и нижний пределы:
+Подставим верхний и нижний пределы:
 
 \[
 =x\left(2-\frac{2x}{3}\right)
@@ -714,7 +821,7 @@ I_2=\int_0^3\int_0^{2-\frac{2x}{3}}
 -\left(x\cdot0+\frac{0^2}{2}\right).
 \]
 
-Раскрываю скобки:
+Раскроем скобки:
 
 \[
 =2x-\frac{2x^2}{3}
@@ -726,13 +833,13 @@ I_2=\int_0^3\int_0^{2-\frac{2x}{3}}
 +2-\frac{4x}{3}+\frac{2x^2}{9}.
 \]
 
-Привожу подобные слагаемые:
+Приведём подобные слагаемые:
 
 \[
 =2+\frac{2x}{3}-\frac{4x^2}{9}.
 \]
 
-Таким образом, после вычисления внутреннего интеграла получаю:
+Таким образом, после вычисления внутреннего интеграла получаем:
 
 \[
 I_2=\int_0^3
@@ -753,7 +860,7 @@ I_2=
 \left[2x+\frac{x^2}{3}-\frac{4x^3}{27}\right]_0^3.
 \]
 
-Подставляю верхний и нижний пределы:
+Подставим верхний и нижний пределы:
 
 \[
 I_2=
@@ -829,7 +936,7 @@ J=
 x=3\xi,\qquad y=2(1-\xi)\eta
 \]
 
-найду частные производные:
+найдём частные производные:
 
 \[
 \frac{\partial x}{\partial\xi}=3,
@@ -843,7 +950,7 @@ x=3\xi,\qquad y=2(1-\xi)\eta
 \frac{\partial y}{\partial\eta}=2(1-\xi).
 \]
 
-Подставляю полученные значения в определитель:
+Подставим полученные значения в определитель:
 
 \[
 J=
@@ -879,7 +986,7 @@ J=6(1-\xi).
 I_2=\iint_D(x+y)\,dx\,dy.
 \]
 
-Использую полученную замену переменных:
+Используем полученную замену переменных:
 
 \[
 x=3\xi,\qquad y=2(1-\xi)\eta.
@@ -897,7 +1004,7 @@ f(x,y)=x+y=3\xi+2(1-\xi)\eta.
 |J|=6(1-\xi)
 \]
 
-получаю новую подынтегральную функцию:
+получаем новую подынтегральную функцию:
 
 \[
 g(\xi,\eta)=f(x(\xi,\eta),y(\xi,\eta))|J|.
@@ -919,7 +1026,7 @@ I_2=\int_0^1\int_0^1
 6(1-\xi)\,d\eta\,d\xi.
 \]
 
-Для численного вычисления данного интеграла применю метод
+Для численного вычисления данного интеграла применим метод
 средних прямоугольников и метод трапеций.
 
 \subsubsection{Метод средних
@@ -936,7 +1043,7 @@ I_2=\int_0^1\int_0^1
 D'=[0;1]\times[0;1].
 \]
 
-Разделю каждую сторону квадрата на \(n=4\) равных отрезка.
+Разделим каждую сторону квадрата на \(n=4\) равных отрезка.
 
 Шаги сетки:
 
@@ -1007,7 +1114,7 @@ n^2=4^2=16.
 \eta_3^*=3.5\cdot0.25=0.875.
 \]
 
-Таким образом, получаю \(4\cdot4=16\) центров ячеек, в которых
+Таким образом, получаем \(4\cdot4=16\) центров ячеек, в которых
 необходимо вычислить значения преобразованной подынтегральной функции.
 
 Значения преобразованной подынтегральной функции в центрах
@@ -1038,9 +1145,11 @@ g(0.125,0.125)=
 =0.59375\cdot5.25=3.1171875.
 \]
 
-Аналогично вычислю значения функции в остальных центрах ячеек.
+Аналогично вычислим значения функции в остальных центрах ячеек.
 
+Результаты приведены в таблице~\ref{tab:tri_mid_nodes}.
 \begin{longtable}[]{@{}lrrrr@{}}
+\caption{Значения преобразованной функции в центрах ячеек, $n=4$}\label{tab:tri_mid_nodes}\\
 \toprule\noalign{}
 \(\eta \backslash \xi\) & 0.125 & 0.375 & 0.625 & 0.875 \\
 \midrule\noalign{}
@@ -1062,14 +1171,14 @@ h_\xi h_\eta
 g(\xi_i^*,\eta_j^*).
 \]
 
-Сложу все значения функции из таблицы:
+Сложим все значения функции из таблицы:
 
 \[
 \sum_{i=0}^{3}\sum_{j=0}^{3}
 g(\xi_i^*,\eta_j^*)=81.
 \]
 
-Подставлю полученную сумму и площадь одной ячейки в формулу:
+Подставим полученную сумму и площадь одной ячейки в формулу:
 
 \[
 I_{2,\text{ср}}^{(4)}=
@@ -1242,9 +1351,11 @@ g(0.25,0.25)=
 =1.125\cdot4.5=5.0625.
 \]
 
-Аналогично вычислю значения функции в остальных узлах сетки.
+Аналогично вычислим значения функции в остальных узлах сетки.
 
+Результаты приведены в таблице~\ref{tab:tri_trap_nodes}.
 \begin{longtable}[]{@{}lrrrrr@{}}
+\caption{Значения преобразованной функции в узлах, $n=4$}\label{tab:tri_trap_nodes}\\
 \toprule\noalign{}
 \(\eta \backslash \xi\) & 0 & 0.25 & 0.5 & 0.75 & 1 \\
 \midrule\noalign{}
@@ -1295,7 +1406,9 @@ w_1=w_2=w_3=1.
 
 Таблица весов узлов сетки:
 
+Результаты приведены в таблице~\ref{tab:tri_weights}.
 \begin{longtable}[]{@{}lrrrrr@{}}
+\caption{Веса узлов единичного квадрата, $n=4$}\label{tab:tri_weights}\\
 \toprule\noalign{}
 \(\eta \backslash \xi\) & 0 & 0.25 & 0.5 & 0.75 & 1 \\
 \midrule\noalign{}
@@ -1309,7 +1422,7 @@ w_1=w_2=w_3=1.
 1 & 1/4 & 1/2 & 1/2 & 1/2 & 1/4 \\
 \end{longtable}
 
-Разделю значения функции на три группы в соответствии с весами узлов.
+Разделим значения функции на три группы в соответствии с весами узлов.
 
 \textbf{1. Угловые узлы (вес \(1/4\)):}
 
@@ -1373,7 +1486,7 @@ h_\xi h_\eta
 w_iw_jg(\xi_i,\eta_j).
 \]
 
-Подставлю полученную взвешенную сумму и площадь одной ячейки:
+Подставим полученную взвешенную сумму и площадь одной ячейки:
 
 \[
 I_{2,\text{тр}}^{(4)}=
@@ -1437,9 +1550,9 @@ I_{2,\text{тр}}^{(4)}=4.875.
 \subsubsection{Построение областей
 интегрирования}\label{ux43fux43eux441ux442ux440ux43eux435ux43dux438ux435-ux43eux431ux43bux430ux441ux442ux435ux439-ux438ux43dux442ux435ux433ux440ux438ux440ux43eux432ux430ux43dux438ux44f}
 
-Прямоугольная область интегрирования была построена в пункте 1.
+Прямоугольная область интегрирования показана на рисунке~\ref{fig:rectangle}.
 
-Для второго интеграла построю треугольную область:
+Для второго интеграла построим треугольную область:
 
 \[
 D=\left\{(x,y):x\geq0,\ y\geq0,\
@@ -1458,9 +1571,13 @@ A(0;0),\quad B(3;0),\quad C(0;2).
 y=2-\frac{2}{3}x.
 \]
 
-\begin{center}
+См. рисунок~\ref{fig:triangle}.
+\begin{figure}[H]
+\centering
 \includegraphics[width=0.85\linewidth]{figures/triangle.png}
-\end{center}
+\caption{Треугольная область интегрирования}
+\label{fig:triangle}
+\end{figure}
 
 \subsubsection{График абсолютной погрешности первого
 интеграла}\label{ux433ux440ux430ux444ux438ux43a-ux430ux431ux441ux43eux43bux44eux442ux43dux43eux439-ux43fux43eux433ux440ux435ux448ux43dux43eux441ux442ux438-ux43fux435ux440ux432ux43eux433ux43e-ux438ux43dux442ux435ux433ux440ux430ux43bux430}
@@ -1474,7 +1591,7 @@ h_x=\frac{a}{n}=\frac{3}{n},
 h_y=\frac{b}{n}=\frac{2}{n}.
 \]
 
-В качестве шага сетки для построения графика использую:
+В качестве шага сетки для построения графика используем:
 
 \[
 h=\max(h_x,h_y)=\frac{3}{n}.
@@ -1488,13 +1605,17 @@ h=\max(h_x,h_y)=\frac{3}{n}.
 
 где \(I_1=35\) --- аналитическое значение интеграла.
 
-Построю график зависимости абсолютной погрешности от шага сетки для
+Построим график зависимости абсолютной погрешности от шага сетки для
 метода средних прямоугольников и метода трапеций в логарифмическом
 масштабе.
 
-\begin{center}
+См. рисунок~\ref{fig:error_i1}.
+\begin{figure}[H]
+\centering
 \includegraphics[width=0.85\linewidth]{figures/error_I1.png}
-\end{center}
+\caption{Зависимость абсолютной ошибки для первого интеграла от шага сетки}
+\label{fig:error_i1}
+\end{figure}
 
 \subsubsection{График абсолютной погрешности второго
 интеграла}\label{ux433ux440ux430ux444ux438ux43a-ux430ux431ux441ux43eux43bux44eux442ux43dux43eux439-ux43fux43eux433ux440ux435ux448ux43dux43eux441ux442ux438-ux432ux442ux43eux440ux43eux433ux43e-ux438ux43dux442ux435ux433ux440ux430ux43bux430}
@@ -1508,7 +1629,7 @@ h=\max(h_x,h_y)=\frac{3}{n}.
 h_\xi=h_\eta=\frac{1}{n}.
 \]
 
-Поэтому в качестве шага сетки для построения графика использую:
+Поэтому в качестве шага сетки для построения графика используем:
 
 \[
 h=\frac{1}{n}.
@@ -1522,52 +1643,38 @@ h=\frac{1}{n}.
 
 где \(I_2=5\) --- аналитическое значение интеграла.
 
-Построю график зависимости абсолютной погрешности от шага сетки для
+Построим график зависимости абсолютной погрешности от шага сетки для
 обоих численных методов в логарифмическом масштабе.
 
-\begin{center}
+См. рисунок~\ref{fig:error_i2}.
+\begin{figure}[H]
+\centering
 \includegraphics[width=0.85\linewidth]{figures/error_I2.png}
-\end{center}
+\caption{Зависимость абсолютной ошибки для второго интеграла от шага сетки}
+\label{fig:error_i2}
+\end{figure}
 
 \subsubsection{Сравнение результатов численного
 интегрирования}\label{ux441ux440ux430ux432ux43dux435ux43dux438ux435-ux440ux435ux437ux443ux43bux44cux442ux430ux442ux43eux432-ux447ux438ux441ux43bux435ux43dux43dux43eux433ux43e-ux438ux43dux442ux435ux433ux440ux438ux440ux43eux432ux430ux43dux438ux44f}
 
-\textbf{Первый интеграл}
+Для воспроизведения вычислений используются функции из \texttt{solution.py}:
+\begin{lstlisting}[style=commands]
+from solution import f, g, midpoint, trapezoid
+for n in (4, 8, 16, 32, 64):
+    print(midpoint(f, 3, 2, n), trapezoid(f, 3, 2, n))
+    print(midpoint(g, 1, 1, n), trapezoid(g, 1, 1, n))
+\end{lstlisting}
 
-Аналитическое значение:
 
-\[
-I_1=35.
-\]
-
-\begin{longtable}[]{@{}
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1481}}
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1481}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1111}}
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1481}}
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1481}}
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1481}}
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1481}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedleft
-\(n\)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-\(h\)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Метод
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Численное значение
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Точное значение
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Абс. погрешность
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Отн. погрешность, \%
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
+Аналитическое значение $I_1=35$. Результаты вычислений приведены в таблице~\ref{tab:i1_results}.
+\begin{table}[H]
+\centering\small
+\caption{Численные результаты для первого двойного интеграла}\label{tab:i1_results}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrlrrrr@{}}
+\toprule
+$n$ & $h$ & Метод & $I_n$ & $I$ & $\Delta_n$ & $\delta_n$, \%\\
+\midrule
 4 & 0.75 & Средние прямоугольники & 34.593750 & 35 & 0.406250 &
 1.160714 \\
 4 & 0.75 & Трапеции & 35.812500 & 35 & 0.812500 & 2.321429 \\
@@ -1583,44 +1690,19 @@ I_1=35.
 64 & 0.046875 & Средние прямоугольники & 34.998413 & 35 & 0.001587 &
 0.004534 \\
 64 & 0.046875 & Трапеции & 35.003174 & 35 & 0.003174 & 0.009068 \\
-\end{longtable}
+\bottomrule
+\end{tabular*}
+\end{table}
 
-\textbf{Второй интеграл}
-
-Аналитическое значение:
-
-\[
-I_2=5.
-\]
-
-\begin{longtable}[]{@{}
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1481}}
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1481}}
-  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1111}}
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1481}}
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1481}}
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1481}}
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1481}}@{}}
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedleft
-\(n\)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-\(h\)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Метод
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Численное значение
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Точное значение
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Абс. погрешность
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Отн. погрешность, \%
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
+Аналитическое значение $I_2=5$. Результаты вычислений приведены в таблице~\ref{tab:i2_results}.
+\begin{table}[H]
+\centering\small
+\caption{Численные результаты для второго двойного интеграла}\label{tab:i2_results}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrlrrrr@{}}
+\toprule
+$n$ & $h$ & Метод & $I_n$ & $I$ & $\Delta_n$ & $\delta_n$, \%\\
+\midrule
 4 & 0.25 & Средние прямоугольники & 5.062500 & 5 & 0.062500 &
 1.250000 \\
 4 & 0.25 & Трапеции & 4.875000 & 5 & 0.125000 & 2.500000 \\
@@ -1636,7 +1718,9 @@ I_2=5.
 64 & 0.015625 & Средние прямоугольники & 5.000244 & 5 & 0.000244 &
 0.004883 \\
 64 & 0.015625 & Трапеции & 4.999512 & 5 & 0.000488 & 0.009766 \\
-\end{longtable}
+\bottomrule
+\end{tabular*}
+\end{table}
 
 Численные значения интегралов и погрешностей представлены с округлением
 до шести знаков после запятой. Погрешности вычислены до округления
@@ -1712,7 +1796,7 @@ a=3,\qquad b=2,\qquad c=1,
 
 \textbf{Решение:}
 
-Вычислю значения тригонометрических функций:
+Вычислим значения тригонометрических функций:
 
 \[
 \cos\frac{\pi}{3}=\frac{1}{2},
@@ -1722,7 +1806,7 @@ a=3,\qquad b=2,\qquad c=1,
 \sin\frac{\pi}{3}=\frac{\sqrt{3}}{2}.
 \]
 
-Подставлю параметры варианта в условие:
+Подставим параметры варианта в условие:
 
 \[
 0\leq\frac{x}{2}+
@@ -1738,7 +1822,7 @@ a=3,\qquad b=2,\qquad c=1,
 0\leq z\leq1.
 \]
 
-Выполню поворот декартовых координат вокруг оси \(z\):
+Выполним поворот декартовых координат вокруг оси \(z\):
 
 \[
 \begin{cases}
@@ -1784,7 +1868,7 @@ z=w.
 \end{cases}
 \]
 
-Подставлю значения синуса и косинуса:
+Подставим значения синуса и косинуса:
 
 \[
 {
@@ -1806,11 +1890,15 @@ z=w.
 После замены координат рёбра параллелепипеда становятся параллельными
 новым координатным осям.
 
-Построю изображения исходной и преобразованной областей интегрирования.
+Построим изображения исходной и преобразованной областей интегрирования.
 
-\begin{center}
+См. рисунок~\ref{fig:rotation}.
+\begin{figure}[H]
+\centering
 \includegraphics[width=0.85\linewidth]{figures/rotation_domains.png}
-\end{center}
+\caption{Области интегрирования до и после поворота координат}
+\label{fig:rotation}
+\end{figure}
 
 \subsubsection{Вычисление якобиана замены
 координат}\label{ux432ux44bux447ux438ux441ux43bux435ux43dux438ux435-ux44fux43aux43eux431ux438ux430ux43dux430-ux437ux430ux43cux435ux43dux44b-ux43aux43eux43eux440ux434ux438ux43dux430ux442}
@@ -1842,7 +1930,7 @@ J=
 \end{vmatrix}.
 \]
 
-Подставлю значения частных производных:
+Подставим значения частных производных:
 
 \[
 J=
@@ -1853,7 +1941,7 @@ J=
 \end{vmatrix}.
 \]
 
-Разложу определитель по третьей строке:
+Разложим определитель по третьей строке:
 
 \[
 J=1\cdot
@@ -1895,7 +1983,7 @@ dx\,dy\,dz=|J|\,du\,dv\,dw
 f(x,y,z)=x^2+y^2+z^2.
 \]
 
-Подставлю выражения обратной замены:
+Подставим выражения обратной замены:
 
 \[
 x^2+y^2+z^2=
@@ -1903,7 +1991,7 @@ x^2+y^2+z^2=
 \left(\frac{\sqrt3u}{2}+\frac{v}{2}\right)^2+w^2.
 \]
 
-Раскрою скобки:
+Раскроем скобки:
 
 \[
 =\frac{u^2}{4}-\frac{\sqrt3uv}{2}
@@ -1912,14 +2000,14 @@ x^2+y^2+z^2=
 +\frac{v^2}{4}+w^2.
 \]
 
-Приведу подобные слагаемые:
+Приведём подобные слагаемые:
 
 \[
 =\frac{4u^2}{4}+\frac{4v^2}{4}+w^2
 =u^2+v^2+w^2.
 \]
 
-С учётом модуля якобиана \(|J|=1\) получаю:
+С учётом модуля якобиана \(|J|=1\) получаем:
 
 \[
 g(u,v,w)=(u^2+v^2+w^2)\cdot1.
@@ -1952,20 +2040,20 @@ I_{\text{п}}=
 
 \textbf{1. Интегрирование по \(w\)}
 
-Переменные \(u\) и \(v\) считаю постоянными.
+Переменные \(u\) и \(v\) считаем постоянными.
 
 \[
 \int_0^1(u^2+v^2+w^2)\,dw=
 \left[u^2w+v^2w+\frac{w^3}{3}\right]_0^1.
 \]
 
-Подставлю пределы:
+Подставим пределы:
 
 \[
 =u^2+v^2+\frac13.
 \]
 
-Получаю:
+Получаем:
 
 \[
 I_{\text{п}}=
@@ -1975,7 +2063,7 @@ I_{\text{п}}=
 
 \textbf{2. Интегрирование по \(v\)}
 
-Переменную \(u\) считаю постоянной.
+Переменную \(u\) считаем постоянной.
 
 \[
 \int_0^2\left(u^2+v^2+\frac13\right)\,dv
@@ -1983,14 +2071,14 @@ I_{\text{п}}=
 \left[u^2v+\frac{v^3}{3}+\frac{v}{3}\right]_0^2.
 \]
 
-Подставлю пределы:
+Подставим пределы:
 
 \[
 =2u^2+\frac83+\frac23
 =2u^2+\frac{10}{3}.
 \]
 
-Получаю:
+Получаем:
 
 \[
 I_{\text{п}}=
@@ -2004,7 +2092,7 @@ I_{\text{п}}=
 \left[\frac{2u^3}{3}+\frac{10u}{3}\right]_0^3.
 \]
 
-Подставлю пределы:
+Подставим пределы:
 
 \[
 I_{\text{п}}=
@@ -2087,7 +2175,7 @@ v_0=1,\qquad
 w_0=\frac12.
 \]
 
-Вычислю значение функции в центре:
+Вычислим значение функции в центре:
 
 \[
 g\left(\frac32,1,\frac12\right)
@@ -2119,27 +2207,27 @@ I_{\text{п}}^{(1)}
 \delta=\frac{7}{28}\cdot100\%=25\%.
 \]
 
-Далее выполню численные вычисления при \(n=8,16,32,64\) с помощью
+Далее выполним численные вычисления при \(n=8,16,32,64\) с помощью
 Python.
 
 \subsubsection{Проверка объёма области
 интегрирования}\label{ux43fux440ux43eux432ux435ux440ux43aux430-ux43eux431ux44aux451ux43cux430-ux43eux431ux43bux430ux441ux442ux438-ux438ux43dux442ux435ux433ux440ux438ux440ux43eux432ux430ux43dux438ux44f}
 
-Для проверки реализации численного метода заменю исходную
+Для проверки реализации численного метода заменим исходную
 подынтегральную функцию на 1.
 
 \[
 V=\iiint_{\Omega_{\text{п}}}1\,dx\,dy\,dz.
 \]
 
-После замены координат с учётом модуля якобиана \(|J|=1\) получаю:
+После замены координат с учётом модуля якобиана \(|J|=1\) получаем:
 
 \[
 V=\int_0^3\int_0^2\int_0^1
 1\,dw\,dv\,du.
 \]
 
-Выполню последовательное интегрирование:
+Выполним последовательное интегрирование:
 
 \[
 V=\int_0^3\int_0^2[w]_0^1\,dv\,du
@@ -2169,7 +2257,7 @@ V=abc=3\cdot2\cdot1=6.
 {V=6.}
 \]
 
-Проверю полученный результат методом средних прямоугольников при
+Проверим полученный результат методом средних прямоугольников при
 \(n=8,16,32,64\).
 
 \subsubsection{Сравнение аналитического и численного
@@ -2193,12 +2281,13 @@ I_{\text{п}}=28.
 \delta_n=\frac{\Delta_n}{|I_{\text{п}}|}\cdot100\%.
 \]
 
-Для сравнения результатов использую нормированный шаг сетки:
+Для сравнения результатов используем нормированный шаг сетки:
 
 \[
 h=\frac{1}{n}.
 \]
 
+Результаты приведены в таблице~\ref{tab:rotation_results}.
 \begin{longtable}[]{@{}
   >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
   >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
@@ -2206,6 +2295,7 @@ h=\frac{1}{n}.
   >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
   >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
   >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\caption{Результаты интегрирования после поворота координат}\label{tab:rotation_results}\\
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedleft
 \(n\)
@@ -2218,7 +2308,7 @@ h=\frac{1}{n}.
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
 Абсолютная погрешность
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Относительная погрешность, \%
+Отн. погрешность, \%
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
@@ -2232,38 +2322,51 @@ h=\frac{1}{n}.
 
 \textbf{Результаты проверки объёма}
 
-\begin{longtable}[]{@{}rrrr@{}}
+Результаты приведены в таблице~\ref{tab:rotation_volume}.
+\begin{longtable}[]{@{}rrrrrr@{}}
+\caption{Проверка объёма параллелепипеда}\label{tab:rotation_volume}\\
 \toprule\noalign{}
-\(n\) & Численный объём & Точный объём & Абсолютная погрешность \\
+$n$ & $h=1/n$ & $V_n$ & $V$ & $\Delta V$ & $\delta V$, \% \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-8 & 6 & 6 & 0 \\
-16 & 6 & 6 & 0 \\
-32 & 6 & 6 & 0 \\
-64 & 6 & 6 & 0 \\
+8 & 0.125 & 6 & 6 & 0 & 0 \\
+16 & 0.0625 & 6 & 6 & 0 & 0 \\
+32 & 0.03125 & 6 & 6 & 0 & 0 \\
+64 & 0.015625 & 6 & 6 & 0 & 0 \\
 \end{longtable}
 
 Численно вычисленный объём совпадает с геометрическим значением на всех
 сетках.
+\begin{lstlisting}[style=commands]
+from solution import midpoint_3d, g_rotation, g_volume
+for n in (8, 16, 32, 64):
+    print(midpoint_3d(g_rotation, 3, 2, 1, n))
+    print(midpoint_3d(g_volume, 3, 2, 1, n))
+\end{lstlisting}
+
 
 \subsubsection{График зависимости абсолютной погрешности от шага
 сетки}\label{ux433ux440ux430ux444ux438ux43a-ux437ux430ux432ux438ux441ux438ux43cux43eux441ux442ux438-ux430ux431ux441ux43eux43bux44eux442ux43dux43eux439-ux43fux43eux433ux440ux435ux448ux43dux43eux441ux442ux438-ux43eux442-ux448ux430ux433ux430-ux441ux435ux442ux43aux438}
 
-Для анализа сходимости метода средних прямоугольников построю график
+Для анализа сходимости метода средних прямоугольников построим график
 зависимости абсолютной погрешности от нормированного шага сетки:
 
 \[
 h=\frac{1}{n}.
 \]
 
-График построю в двойном логарифмическом масштабе, чтобы определить
+График построим в двойном логарифмическом масштабе, чтобы определить
 характер уменьшения погрешности при уточнении сетки.
 
-\begin{center}
+См. рисунок~\ref{fig:error_rotation}.
+\begin{figure}[H]
+\centering
 \includegraphics[width=0.85\linewidth]{figures/error_rotation.png}
-\end{center}
+\caption{Абсолютная ошибка интегрирования после поворота координат}
+\label{fig:error_rotation}
+\end{figure}
 
 \subsubsection{Вывод}\label{ux432ux44bux432ux43eux434-1}
 
@@ -2296,8 +2399,7 @@ I_{\text{п}}=28.
 I_{\text{п}}^{(64)}\approx27.998291016.
 \]
 
-Абсолютная погрешность составляет приблизительно \(0.001708984\),
-относительная --- \(0.006103516\%\).
+При этом $\Delta_{64}\approx0.001708984$ и $\delta_{64}\approx0.006103516\%$.
 
 Численно вычисленный объём области на всех рассмотренных сетках
 совпадает с геометрическим значением:
@@ -2354,7 +2456,7 @@ V=\int_0^\pi\int_0^2\int_0^3r\,dz\,dr\,d\theta
 При $n$ отрезках по каждой координате шаги равны
 $h_r=2/n$, $h_\theta=\pi/n$, $h_z=3/n$; значения $g$ вычисляются
 в центрах всех $n^3$ ячеек.
-Пример вызова демонстрационной функции:
+Вызов функции из \texttt{solution.py} при $n=8$:
 \begin{lstlisting}[style=commands]
 from solution import midpoint_cylinder
 
@@ -2375,16 +2477,30 @@ print(midpoint_cylinder(8, volume=True))  # 18.84955592153876
 \centering\small
 \caption{Сравнение численного интеграла с $I=27\pi$}
 \label{tab:integrals_2.2}
-\begin{tabular}{|r|r|r|r|r|}\hline
-$n$ & $h$ & $I_n$ & $\Delta_n$ & $\delta_n$\\\hline
+\begin{tabular}{rrrrr}\toprule
+$n$ & $h$ & $I_n$ & $\Delta_n$ & $\delta_n$\\\midrule
 8 & 0.125000 & 84.52847733565036 & 0.29452431 & 0.00347222 \\
 16 & 0.062500 & 84.7493705691059 & 0.07363108 & 0.00086806 \\
 32 & 0.031250 & 84.80459387746978 & 0.01840777 & 0.00021701 \\
 64 & 0.015625 & 84.81839970456076 & 0.00460194 & 0.00005425 \\
-\hline\end{tabular}
+\bottomrule\end{tabular}
 \end{table}
 Объём на всех четырёх сетках получен равным $18.84955592153876$:
 расхождение с числовым значением $6\pi$ в выполненном расчёте равно нулю.
+Результаты проверки объёма приведены в таблице~\ref{tab:volume_cyl}.
+\begin{table}[H]
+\centering\small
+\caption{Проверка объёма полуцилиндра при $V=6\pi$}
+\label{tab:volume_cyl}
+\begin{tabular}{rrrrr}\toprule
+$n$ & $h=1/n$ & $V_n$ & $\Delta V$ & $\delta V$\\\midrule
+8 & 0.125 & 18.849555922 & 0 & 0\\
+16 & 0.0625 & 18.849555922 & 0 & 0\\
+32 & 0.03125 & 18.849555922 & 0 & 0\\
+64 & 0.015625 & 18.849555922 & 0 & 0\\\bottomrule
+\end{tabular}
+\end{table}
+Нулевые ошибки указаны с учётом округления.
 Это согласуется с тем, что преобразованная функция объёма $r$ линейна
 и метод средних прямоугольников интегрирует её точно с учётом округления.
 
@@ -2394,13 +2510,13 @@ $n$ & $h$ & $I_n$ & $\Delta_n$ & $\delta_n$\\\hline
 представлена зависимость абсолютной ошибки от шага в логарифмическом масштабе.
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.67\linewidth]{figures/cylinder.pdf}
+\includegraphics[width=0.59\linewidth]{figures/cylinder.pdf}
 \caption{Половина цилиндра при $R=2$, $H=3$}
 \label{fig:cylinder}
 \end{figure}
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.75\linewidth]{figures/integration_error.pdf}
+\includegraphics[width=0.68\linewidth]{figures/integration_error.pdf}
 \caption{Абсолютная ошибка метода средних прямоугольников}
 \label{fig:error_2.2}
 \end{figure}
@@ -2427,7 +2543,7 @@ x=r\sin\phi\cos\theta,\quad y=r\sin\phi\sin\theta,\quad z=r\cos\phi,
 \qquad 0\leq r\leq2,\quad0\leq\theta\leq\ 2\pi,\quad0\leq\phi\leq\frac{\pi}{2}.
 \]
 $0\leq\phi\leq\frac{\pi}{2}$, так как $z\geq0$ и $\cos\phi\geq0$.
-Матрица частных производных даёт якобиан
+Матрица частных производных по переменным $(r,\phi,\theta)$ даёт якобиан
 \[
 J=\det\begin{pmatrix}
 \sin\phi\cos\theta&r\cos\phi\cos\theta&-r\sin\phi\sin\theta\\
@@ -2447,12 +2563,12 @@ J={}&r^2\sin^3\phi\sin^2\theta
 ={}&r^2\sin\phi.
 \end{aligned}
 \]
-Следовательно, $dx\,dy\,dz=r^2\sin\phi\,dr\,d\theta\,d\phi$, а преобразованная
+Для порядка $(r,\theta,\phi)$ знак определителя меняется, но его модуль остаётся $r^2\sin\phi$. Следовательно, $dx\,dy\,dz=r^2\sin\phi\,dr\,d\theta\,d\phi$, а преобразованная
 функция с учётом якобиана равна $g(r,\theta,\phi)=r^4\cos^2\phi\sin\phi$.
 Последовательное интегрирование даёт
 \[
 \begin{aligned}
-I&=\int_0^{2\pi}\int_0^2\int_0^\frac{\pi}{2}r^4\cos^2\phi\sin\phi\,dr\,d\theta\,d\phi\\
+I&=\int_0^{2\pi}\int_0^2\int_0^{\pi/2}r^4\cos^2\phi\sin\phi\,d\phi\,dr\,d\theta\\
 &=\int_0^{2\pi}\,d\theta\int_0^2\,dr\int_0^\frac{\pi}{2}-r^4\cos^2\phi\,d(\cos\phi)\\
 &=\int_0^{2\pi}\,d\theta\int_0^2-r^4\left[\frac{\cos^3\phi}{3}\right]_0^\frac{\pi}{2}\,dr\\
 &=\frac{1}{3}\int_0^{2\pi}\,d\theta\int_0^2r^4\,dr\\
@@ -2462,10 +2578,12 @@ I&=\int_0^{2\pi}\int_0^2\int_0^\frac{\pi}{2}r^4\cos^2\phi\sin\phi\,dr\,d\theta\,
 \]
 Для проверки объёма исходная функция заменяется на 1, а якобиан сохраняется:
 \[
-V=\int_0^{2\pi}\int_0^2\int_0^\frac{\pi}{2}r^2\sin\phi\,dr\,d\theta\,d\phi
-=\int_0^{2\pi}\int_0^2r^2\,dr\,d\theta
-=\int_0^{2\pi}\frac{8}{3}\,d\theta=\frac{16\pi}{3}\approx16.75516082
-=\frac{2\pi R^3}{3}.
+\begin{aligned}
+V&=\int_0^{2\pi}\int_0^2\int_0^{\pi/2}r^2\sin\phi\,d\phi\,dr\,d\theta\\
+&=\int_0^{2\pi}\int_0^2r^2\,dr\,d\theta
+=\int_0^{2\pi}\frac{8}{3}\,d\theta=\frac{16\pi}{3}\\
+&=\frac{2\pi R^3}{3}\approx16.75516082.
+\end{aligned}
 \]
 
 \taskhead{Программный результат и сравнение}
@@ -2473,7 +2591,7 @@ V=\int_0^{2\pi}\int_0^2\int_0^\frac{\pi}{2}r^2\sin\phi\,dr\,d\theta\,d\phi
 При $n$ отрезках по каждой координате шаги равны
 $h_r=2/n$, $h_\theta=2\pi/n$, $h_\phi=\pi/(2n)$; значения $g$ вычисляются
 в центрах всех $n^3$ ячеек.
-Пример вызова демонстрационной функции:
+Вызов функции из \texttt{solution.py} при $n=8$:
 \begin{lstlisting}[style=commands]
 from solution import midpoint_sphere
 
@@ -2489,32 +2607,32 @@ print(midpoint_sphere(8, volume=True))  # 16.716551183195946
 \delta_8\approx\frac{0.10979174}{13.40412866}=0.00819089.
 \]
 Ошибки рассчитаны до округления. Результаты приведены
-в таблицах~\ref{tab:integrals_2.3} и~\ref{tab:volume_2.3} (для объема);
+в таблицах~\ref{tab:integrals_2.3} и~\ref{tab:volume_2.3} (для объёма);
 $h=1/n$ --- нормированный шаг.
 \begin{table}[H]
 \centering\small
 \caption{Сравнение численного интеграла с $I=\frac{64\pi}{15}$}
 \label{tab:integrals_2.3}
-\begin{tabular}{|r|r|r|r|r|}\hline
-$n$ & $h$ & $I_n$ & $\Delta_n$ & $\delta_n$\\\hline
+\begin{tabular}{rrrrr}\toprule
+$n$ & $h$ & $I_n$ & $\Delta_n$ & $\delta_n$\\\midrule
 8 & 0.125000 & 13.294336916464959 & 0.10979174 & 0.00819089 \\
 16 & 0.062500 & 13.376653566484435 & 0.02747509 & 0.00204975 \\
 32 & 0.031250 & 13.397258187969022 & 0.00687047 & 0.00051256 \\
 64 & 0.015625 & 13.402410932561885 & 0.00171772 & 0.00012815 \\
-\hline\end{tabular}
+\bottomrule\end{tabular}
 \end{table}
 
 \begin{table}[H]
 \centering\small
-\caption{Сравнение численного объема с $V=\frac{16\pi}{3}$}
+\caption{Сравнение численного объёма с $V=\frac{16\pi}{3}$}
 \label{tab:volume_2.3}
-\begin{tabular}{|r|r|r|r|r|}\hline
-$n$ & $h$ & $V_n$ & $\Delta_n$ & $\delta_n$\\\hline
+\begin{tabular}{rrrrr}\toprule
+$n$ & $h$ & $V_n$ & $\Delta_n$ & $\delta_n$\\\midrule
 8 & 0.125000 & 16.716551183195946 & 0.03860964 & 0.00230434 \\
 16 & 0.062500 & 16.745522469212663 & 0.00963835 & 0.00057525 \\
 32 & 0.031250 & 16.752752109390713 & 0.00240871 & 0.00014376 \\
 64 & 0.015625 & 16.754558696550927 & 0.00060212 & 0.00003594 \\
-\hline\end{tabular}
+\bottomrule\end{tabular}
 \end{table}
 
 \taskhead{Графическая проверка}
@@ -2536,18 +2654,816 @@ $n$ & $h$ & $V_n$ & $\Delta_n$ & $\delta_n$\\\hline
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.75\linewidth]{figures/volume_error.pdf}
-\caption{Абсолютная ошибка метода средних прямоугольников при расчете объема}
+\caption{Абсолютная ошибка метода средних прямоугольников при расчёте объёма}
 \label{fig:volume_error}
 \end{figure}
 \taskhead{Вывод}
-Как и в пункте 2.2, при удвоении числа разбиений ошибка уменьшается в четыре раза.
-Однако в данном случае при различных значениях $n$ получились разные значения интеграла при расчете объема,
-что можно объяснить тем, что, в отличие от предыдущего пункта, подынтегральная функция не является линейной.
+При удвоении числа разбиений ошибки интеграла и объёма уменьшаются
+примерно в четыре раза. При $n=64$ абсолютная ошибка объёма равна $0.000602123$.
+В цилиндрических координатах якобиан $r$ линеен, и формула средних
+прямоугольников даёт точный объём. Для полушара якобиан $r^2\sin\phi$
+нелинеен, поэтому результат зависит от шага сетки.
 
 \clearpage
 \section{Исследование и оптимизация динамической системы}
-\input{task3_1_3.tex}
+% За основу взяты материалы команды по подразделам 3.1 и 3.3, а также 3.2.
+% https://github.com/spectator-web/mathan_lab_sem_3/tree/518fbdb3312568296462f42e3aad57ae476ac119/var7/reports
+% 3.1 и 3.3 находятся в section3_2_4.md, 3.2 находится в section3_1_3.md.
+\subsection{Равновесие и чувствительность}
+\taskhead{Исходные данные и аналитическое решение}
+В варианте 7 поступает $\lambda_0=360$ запросов/с. Одна реплика сервиса
+обрабатывает до $\mu=40$ запросов/с. Объём ресурса $c$ измеряется в репликах
+и может быть дробным. В рабочей точке $c_0=10$. Уравнения для числа запросов
+$q$ и ресурса $c$ имеют вид
+\[
+\dot q=\lambda-\mu c u,\qquad
+\dot c=kc\left(\frac{u}{u_0}-1\right),\qquad u=\frac{q}{1+q}.
+\]
+Загрузка $u$ и её целевое значение $u_0\in(0,1)$ безразмерны.
+В первом уравнении $\dot q$, $\lambda$ и $\mu c u$ измеряются в запросах/с.
+Во втором $k$ имеет размерность с$^{-1}$, поэтому обе части измеряются
+в репликах/с.
+
+Сначала зафиксируем $c$. При любом конечном $q\geq0$ имеем $u<1$.
+Если $\mu c\leq\lambda$, то $\dot q>\lambda-\mu c\geq0$, поэтому конечного
+равновесия нет. При положительном запасе мощности $s=\mu c-\lambda$
+из $\dot q=0$ и закона Литтла получаем
+\[
+\frac{q^*}{1+q^*}=\frac{\lambda}{\mu c}=\rho,\qquad
+q^*=\frac{\rho}{1-\rho}=\frac{\lambda}{s},\qquad
+T=\frac{q^*}{\lambda}=\frac{1}{s}.
+\]
+Задержка зависит только от запаса мощности. В рабочей точке
+$s_0=40\cdot10-360=40$ запросов/с, $\rho=360/400=0.9$,
+$q^*=360/40=9$ запросов, $T_0=1/40=0.025$ с $=25$ мс.
+
+\taskhead{Дифференциал и касательная плоскость}
+Из $T=s^{-1}$ следует $dT=-s^{-2}ds=(d\lambda-\mu\,dc-c\,d\mu)/s^2$.
+В рабочей точке при измерении задержки в секундах
+\[
+T_\lambda=\frac{1}{s_0^2}=0.000625,\qquad
+T_c=-\frac{\mu}{s_0^2}=-0.025,\qquad T_\mu=-\frac{c_0}{s_0^2}=-0.00625.
+\]
+Следовательно, $dT=0.000625\,d\lambda-0.025\,dc-0.00625\,d\mu$.
+Рост потока увеличивает время ожидания. Дополнительный ресурс и рост
+производительности сокращают его. Например, при малом росте потока на
+$1$ запрос/с ожидаемый прирост задержки составляет $0.625$ мс.
+При $\mu=40$ подставим $d\lambda=\lambda-360$, $dc=c-10$ в линейный прогноз
+$T_0+dT$. Получим уравнение касательной плоскости
+\[
+T_{\text{кас}}(\lambda,c)=0.025+0.000625(\lambda-360)-0.025(c-10).
+\]
+
+\taskhead{Градиент и производная по направлению}
+В координатах $(\lambda,c)$ градиент равен
+$\nabla T=(1,-\mu)/s^2=(0.000625,-0.025)$ в рабочей точке.
+Для $\ell=(\Delta\lambda,\Delta c)=(20,0.1)$ получаем
+\[
+D_\ell T=\frac{\nabla T\cdot\ell}{\|\ell\|}
+=\frac{20-40\cdot0.1}{40^2\sqrt{20^2+0.1^2}}
+\approx4.99994\cdot10^{-4}.
+\]
+В этом направлении задержка растёт. Для полного приращения $\ell$
+линейный прогноз даёт прирост $0.000625\cdot20-0.025\cdot0.1=0.010$ с
+и задержку $35$ мс.
+
+\newpage
+\begingroup
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\intextsep}{8pt}
+\taskhead{Линии уровня}
+При $\mu=40$ линии постоянной задержки $T=\tau>0$ имеют уравнение
+$c=(\lambda+1/\tau)/40$, где $\tau$ задано в секундах.
+Направление $\ell_0=(40,1)$ перпендикулярно градиенту.
+Для всех допустимых $t$ на прямой $(360,10)+t\ell_0$ выполнено
+\[
+40(10+t)-(360+40t)=40,\qquad T(360+40t,10+t)=1/40.
+\]
+На всей прямой через рабочую точку задержка равна $25$ мс (рис.~\ref{fig:levels_3.1}).
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.84\linewidth]{figures/task31_levels.png}
+\caption{Линии уровня задержки при $\mu=40$ и рабочая точка $(360,10)$}
+\label{fig:levels_3.1}
+\end{figure}
+
+\taskhead{Эластичности}
+При относительных изменениях $\alpha=\Delta\lambda/\lambda_0$ и
+$\gamma=\Delta c/c_0$ имеем $\Delta T/T_0\approx E_\lambda\alpha+E_c\gamma$, где
+\[
+E_\lambda=\frac{\lambda_0}{T_0}T_\lambda=\frac{360}{40}=9,\qquad
+E_c=\frac{c_0}{T_0}T_c=-\frac{400}{40}=-10.
+\]
+По модулю эластичность ресурса больше. При росте потока и ресурса по отдельности
+на $1\%$ линейные прогнозы равны $+9\%$ и $-10\%$. Точные изменения равны
+$40/36.4-1\approx9.89\%$ и $40/44-1\approx-9.09\%$. Для этого шага сильнее
+влияет поток, так как при снижении запаса наклон графика $1/s$ по модулю растёт.
+
+\taskhead{Наибольший рост задержки в линейном приближении (пункт 3.1.6*)}
+При $\alpha^2+\gamma^2=\delta^2$, $\delta=0.02$, составим функцию Лагранжа
+$\mathcal L=9\alpha-10\gamma-\vartheta(\alpha^2+\gamma^2-\delta^2)$.
+Условия стационарности дают
+\[
+2\vartheta\alpha=9,\quad 2\vartheta\gamma=-10,\quad
+\frac{181}{4\vartheta^2}=\delta^2,\quad
+\vartheta=\pm\frac{\sqrt{181}}{2\delta}.
+\]
+На окружности оба экстремума достигаются. Из двух значений
+$9\alpha-10\gamma=\pm\delta\sqrt{181}$ максимум даёт положительный знак.
+Тогда $(\alpha,\gamma)=\delta(9,-10)/\sqrt{181}$,
+$\lambda'=360(1+\alpha)\approx364.81655$ и $c'=10(1+\gamma)\approx9.85134$.
+Запас $40c'-\lambda'\approx29.23710$ запросов/с положителен.
+\[
+T_{\text{кас}}=25(1+0.02\sqrt{181})\approx31.7268\ \text{мс},\qquad
+T_{\text{точн}}=\frac{1000}{40c'-\lambda'}\approx34.2031\ \text{мс}.
+\]
+\taskhead{Вывод}
+При $\Delta\lambda=40\Delta c$ задержка постоянна. В худшем сценарии
+из-за выпуклости $1/s$ прогноз занизил задержку на $2.4763$ мс, или $7.24\%$.
+
+\newpage
+\subsection{Высшие производные и пределы прогноза}
+\taskhead{Исходные данные и аналитическое решение}
+Положим $\mu=40$, $\lambda_0=360$, $c_0=10$, $s_0=40$.
+Дифференцируя $T_\lambda=s^{-2}$ и $T_c=-\mu s^{-2}$ при постоянном $\mu$, получаем
+\[
+T_{\lambda\lambda}=\frac{2}{s^3},\qquad
+T_{\lambda c}=-\frac{2\mu}{s^3}=T_{c\lambda},\qquad
+T_{cc}=\frac{2\mu^2}{s^3}.
+\]
+Смешанные производные совпадают. Матрица Гессе и её значение в рабочей точке равны
+\[
+H_T=\frac{2}{s^3}\begin{pmatrix}1&-\mu\\-\mu&\mu^2\end{pmatrix},
+\qquad H_T(360,10)=
+\begin{pmatrix}0.00003125&-0.00125\\-0.00125&0.05\end{pmatrix}.
+\]
+Определитель равен $4(\mu^2-\mu^2)/s^6=0$. Функция зависит только от
+$s=\mu c-\lambda$. Вдоль линии уровня с направлением $(\mu,1)$ постоянны
+и задержка, и её градиент, поэтому $H_T\cdot(\mu,1)^{\top}=0$.
+
+\taskhead{Ряд Тейлора по трафику}
+Докажем по индукции, что $\partial^n T/\partial\lambda^n=n!/s^{n+1}$.
+При $n=0$ имеем $T=1/s$. Если формула верна для $n$, то с учётом $s_\lambda=-1$
+\[
+\frac{\partial}{\partial\lambda}\left(n!s^{-(n+1)}\right)
+=n!(-n-1)s^{-(n+2)}(-1)=\frac{(n+1)!}{s^{n+2}}.
+\]
+Суммируя геометрический ряд со знаменателем $h/s$, получаем
+\[
+T(\lambda+h,c)=\sum_{n=0}^{\infty}\frac{h^n}{s^{n+1}}
+=\frac{1}{s}\cdot\frac{1}{1-h/s}=\frac{1}{s-h},\qquad |h|<s.
+\]
+При $|h|\geq s$ члены ряда не стремятся к нулю. Радиус сходимости $R=s_0=40$ запросов/с.
+
+\taskhead{Прогноз при росте потока на половину запаса мощности}
+При $h=s_0/2=20$ запросов/с точная задержка $T=1/(40-20)=50$ мс.
+В таблице~\ref{tab:taylor_3.2} приведены прогнозы
+$P_m=25\sum_{j=0}^m(1/2)^j$ в миллисекундах и их ошибки
+$\Delta_m=|P_m-T|$, $\delta_m=\Delta_m/T$.
+\begin{table}[H]
+\centering\small
+\caption{Прогнозы задержки при $\lambda=380$ и $c=10$}
+\label{tab:taylor_3.2}
+\begin{tabular}{|r|l|r|r|r|}\hline
+$m$ & Вычисление, мс & $P_m$, мс & $\Delta_m$, мс & $\delta_m$\\\hline
+1 & $25+12.5$ & 37.5 & 12.5 & 0.25\\
+2 & $37.5+6.25$ & 43.75 & 6.25 & 0.125\\
+3 & $43.75+3.125$ & 46.875 & 3.125 & 0.0625\\
+\bottomrule\end{tabular}
+\end{table}
+
+\taskhead{Одновременное изменение трафика и ресурса}
+Для $d=(20,0.1)^{\top}$ запас уменьшается на $20-40\cdot0.1=16$ запросов/с.
+Формула второго порядка в секундах даёт
+\[
+P_2=T_0+\nabla T\cdot d+\tfrac12 d^{\top}H_Td
+=\frac{1}{40}+\frac{16}{40^2}+\frac{16^2}{40^3}=0.039.
+\]
+Точно $T(380,10.1)=1/(40\cdot10.1-380)=1/24$ с $\approx41.6667$ мс.
+
+\taskhead{Вывод}
+При $h/s_0=1/2$ каждый дополнительный порядок вдвое уменьшает ошибку.
+При изменении обоих параметров поправка $4$ мс уменьшает абсолютную ошибку
+с $6.6667$ до $2.6667$ мс, а относительную --- с $16\%$ до $6.4\%$.
+
+\newpage
+\subsection{Динамика регулятора}
+\taskhead{Исходные данные и аналитическое решение}
+При $\lambda=360$ запросов/с и $\mu=40$ запросов/с на реплику включим
+регулятор. Он увеличивает ресурс, если текущая загрузка $u=q/(1+q)$
+выше целевой $u_0$, и сокращает его при $u<u_0$.
+Для $k>0$ и $c>0$ из $\dot c=kc(u/u_0-1)=0$ следует $u=u_0$.
+Подставляя это равенство в $\dot q=\lambda-\mu cu=0$, находим равновесие
+\[
+q^*=\frac{u_0}{1-u_0},\qquad c^*=\frac{\lambda}{\mu u_0}=\frac{9}{u_0}.
+\]
+
+\taskhead{Матрица Якоби в равновесии}
+Обозначим правые части уравнений через $F_1=\lambda-\mu cu$ и
+$F_2=kc(u/u_0-1)$. Из $u'(q)=1/(1+q)^2$ получаем
+\[
+\begin{aligned}
+\frac{\partial F_1}{\partial q}&=-\frac{\mu c}{(1+q)^2},&
+\frac{\partial F_1}{\partial c}&=-\mu u,\\
+\frac{\partial F_2}{\partial q}&=\frac{kc}{u_0(1+q)^2},&
+\frac{\partial F_2}{\partial c}&=k\left(\frac{u}{u_0}-1\right).
+\end{aligned}
+\]
+Последняя производная обращается в ноль при $u=u_0$, так как при целевой
+загрузке множитель при $c$ равен нулю. Используя
+$1/(1+q^*)^2=(1-u_0)^2$ и $c^*=\lambda/(\mu u_0)$, получаем
+\[
+A=\frac{\lambda(1-u_0)^2}{u_0},\qquad
+J=\begin{pmatrix}-A&-\mu u_0\\ kA/(\mu u_0)&0\end{pmatrix}.
+\]
+
+\taskhead{Собственные числа и устойчивость}
+Из $\det(J-\nu I)=0$ следует
+\[
+\nu^2+A\nu+kA=0,\qquad
+\nu_{1,2}=\frac{-A\pm\sqrt{A^2-4kA}}{2}.
+\]
+Поскольку $A>0$ и $k>0$, вещественные корни имеют отрицательную сумму
+$-A$ и положительное произведение $kA$, то есть оба отрицательны.
+У комплексных корней вещественная часть равна $-A/2<0$.
+Таким образом, равновесие локально асимптотически устойчиво при любом $k>0$.
+Затухающие колебания возникают при $A^2-4kA<0$, то есть при $k>k_*=A/4$.
+На самом пороге корень двойной и вещественный.
+
+\taskhead{Расчёт для трёх целевых загрузок}
+Например, при $u_0=0.75$ получаем $q^*=0.75/0.25=3$, $c^*=9/0.75=12$,
+$A=360\cdot0.25^2/0.75=30$ с$^{-1}$ и $k_*=30/4=7.5$ с$^{-1}$.
+Результаты расчёта приведены в таблице~\ref{tab:regulator_3.3}.
+\begin{table}[H]
+\centering\small
+\caption{Равновесие и порог колебаний при $\lambda=360$ запросов/с}
+\label{tab:regulator_3.3}
+\begin{tabular}{rrrrr}\toprule
+$u_0$ & $q^*$, запросов & $c^*$, реплик & $A$, с$^{-1}$ & $k_*$, с$^{-1}$\\\hline
+0.60 & 1.5 & 15 & 96 & 24\\
+0.75 & 3 & 12 & 30 & 7.5\\
+0.90 & 9 & 10 & 4 & 1\\
+\bottomrule\end{tabular}
+\end{table}
+\taskhead{Вывод}
+При $u_0\to1$ ресурс стремится к $9$ репликам, очередь растёт без границ,
+а $A$ и $k_*$ стремятся к нулю. При фиксированном $k>0$ колебания возникают
+уже при достаточно высокой загрузке и затухают всё медленнее.
+\par\endgroup
 \clearpage
-\input{task3_4_6.tex}
+\begingroup
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\intextsep}{6pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{2pt}
+\subsection{Оптимизация затрат}
+
+\taskhead{Исходные данные и аналитическое решение}
+Для варианта 7 оба звена обслуживают поток $\lambda=360$ запросов/с. Производительности
+реплик равны $\mu_1=40$ и $\mu_2=60$ запросов/с, стоимость ресурса $a=1$,
+штраф за ожидание $b=2$. При $s_i=\mu_i c_i-\lambda>0$ среднее число запросов
+в звене равно $\lambda/s_i$. Затраты в единицу времени составляют
+\[
+  \Phi(c_1,c_2)=\sum_{i=1}^2\left(ac_i+\frac{b\lambda}{s_i}\right)
+  =c_1+c_2+\frac{720}{40c_1-360}+\frac{720}{60c_2-360}.
+\]
+
+\taskhead{Минимум без ограничения на сумму ресурсов}
+Базовые нагрузки $R_i=\lambda/\mu_i$ равны $R_1=9$ и $R_2=6$. Внутри области
+$c_i>R_i$ допустим малый шаг в обе стороны вдоль любого вектора $v$.
+В точке минимума функция $t\mapsto\Phi(c+tv)$ имеет минимум при $t=0$,
+поэтому $\nabla\Phi\cdot v=0$ для всех $v$. Следовательно, $\nabla\Phi=0$.
+Учитывая $s_i>0$, получаем
+\[
+  \Phi_{c_i}=a-\frac{b\lambda\mu_i}{s_i^2}=0
+  \quad\Longrightarrow\quad
+  s_i=\sqrt{\frac{b\lambda\mu_i}{a}},
+  \qquad c_i^*=R_i+\sqrt{\frac ba R_i}.
+\]
+Отсюда $c_1^*=9+\sqrt{18}\approx13.242641$ и $c_2^*=6+\sqrt{12}\approx9.464102$.
+Гессиан диагонален, его элементы $\Phi_{c_i c_i}=2b\lambda\mu_i^2/s_i^3$
+положительны во всей выпуклой области. Поэтому $\Phi$ строго выпукла и
+найденный минимум единственный и глобальный.
+Его значение равно $15+2(\sqrt{18}+\sqrt{12})\approx30.413485$.
+
+\taskhead{Затраты и настройка первого звена}
+\[
+  \Phi_1(10)=10+\frac{720}{400-360}=28,\qquad
+  \Phi_1(c_1^*)=9+\sqrt{18}+\frac{18}{\sqrt{18}}\approx17.485281.
+\]
+Дополнительный ресурс снижает затраты первого звена на $37.55\%$ за счёт
+сокращения очереди. Целевая загрузка и порог появления затухающих колебаний
+в модели без запаздывания равны
+\[
+  u_0^*=\frac{9}{9+\sqrt{18}}\approx0.679623,\qquad
+  k_*=\frac{360(1-u_0^*)^2}{4u_0^*}\approx13.592455\ \text{с}^{-1}.
+\]
+
+\taskhead{Распределение фиксированного ресурса}
+Без ограничения нужно $22.706742$ единицы ресурса, а доступно $N=22>9+6$.
+При $c_2=22-c_1$ и $9<c_1<16$ можно переносить ресурс между звеньями.
+В минимуме предельная выгода от такого переноса равна нулю. Поэтому
+\[
+  \left.\frac{d}{dt}\Phi(c_1+t,c_2-t)\right|_{t=0}
+  =\Phi_{c_1}-\Phi_{c_2}=0
+  \quad\Longleftrightarrow\quad
+  \frac{\mu_1}{s_1^2}=\frac{\mu_2}{s_2^2}.
+\]
+Метод Лагранжа даёт то же равенство. Для
+$\mathcal L=\Phi-\vartheta(c_1+c_2-22)$ из $\nabla\mathcal L=0$ получаем
+$\Phi_{c_1}=\Phi_{c_2}=\vartheta$ и $c_1+c_2=22$. Поскольку $s_i>0$,
+имеем $(c_1-9)/(c_2-6)=\sqrt{9/6}$. Разделив остаток $22-9-6=7$
+в этом отношении, получаем
+\[
+  c_1=9+\frac{7\sqrt9}{\sqrt9+\sqrt6}\approx12.853572,\qquad
+  c_2=22-c_1\approx9.146428.
+\]
+\taskhead{Вывод}
+Сумма равна $22$, запасы $s_1\approx154.143$ и $s_2\approx188.786$ запросов/с
+положительны. Строгая выпуклость сохраняется на допустимой части прямой,
+поэтому минимум $\Phi\approx30.484840$ единственен.
+
+\clearpage
+\subsection{Численная проверка}
+\subsubsection{Приближение производной задержки}
+
+\begingroup
+\renewcommand{\arraystretch}{1.1}
+\setlength{\parskip}{3pt}
+При $(\lambda,c,\mu)=(360,10,40)$ получаем $s=40$ запросов/с,
+$T=25$ мс и $T_\lambda=1/s^2=0.000625$ с$^2$/запрос.
+Функция \texttt{gradient} собирает градиент из разностей, вычисленных в \texttt{partial} по формулам
+\[
+ D_i^+ f=\frac{f(x+he_i)-f(x)}h,\qquad
+ D_i^0 f=\frac{f(x+he_i)-f(x-he_i)}{2h}.
+\]
+Проверены шаги $h=m\cdot10^p$ для $m=1,\ldots,9$, $p=-12,\ldots,0$ и $h=10$.
+В таблице~\ref{tab:task3_differences} указаны минимумы $\Delta=|\widehat T_\lambda-T_\lambda|$.
+Относительная ошибка $\delta$ указана в долях единицы.
+\begin{table}[H]
+\centering\small
+\caption{Шаги с наименьшей ошибкой приближения $T_\lambda$}
+\label{tab:task3_differences}
+\begin{tabular}{|l|r|r|r|r|}\hline
+Схема & Шаг $h$, запросов/с & $\widehat T_\lambda$ & $\Delta$ & $\delta$\\\hline
+Правая & $7\cdot10^{-7}$ & 0.000624999997193 & $2.81\cdot10^{-12}$ & $4.49\cdot10^{-9}$\\\hline
+Центральная & $3\cdot10^{-4}$ & 0.000625000000001 & $6.25\cdot10^{-16}$ & $1.00\cdot10^{-12}$\\\hline
+\end{tabular}
+\end{table}
+На левом графике при больших $h$ видны порядки $O(h)$ и $O(h^2)$.
+При малых $h$ вычитание близких чисел и деление на $h$ усиливают ошибки округления.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\linewidth]{figures/task35_errors.png}
+\caption{Зависимость ошибок численного дифференцирования и прогноза от шага}
+\label{fig:task3_errors}
+\end{figure}
+\subsubsection{Прогноз при росте потока}
+На рисунке~\ref{fig:task3_errors} справа при $h=js/1000$, $j=1,\ldots,999$, показана ошибка прогноза.
+Из суммы геометрической прогрессии при $0<h<s$ получаем
+\[
+ P_m(h)=\frac1s\sum_{j=0}^m(h/s)^j,\qquad
+ T(\lambda+h)-P_m(h)=\frac{(h/s)^{m+1}}{s-h}.
+\]
+При $h=s/2=20$ запросов/с получаем $T=1/(40-20)=50$ мс (табл.~\ref{tab:task3_forecasts}).
+\begin{table}[H]
+\centering\small
+\caption{Ошибка прогноза третьего порядка при приближении к границе $s=40$}
+\label{tab:task3_forecasts}
+\begin{tabular}{|l|r|r|r|r|}\hline
+$h$, запросов/с & Точно, мс & $P_3$, мс & $\Delta$, мс & $\delta$\\\hline
+20 & 50 & 46.875 & 3.125 & 0.0625\\\hline
+30 & 100 & 68.359375 & 31.640625 & 0.316406\\\hline
+39.96 & 25000 & 99.85010 & 24900.14990 & 0.996006\\\hline
+\end{tabular}
+\end{table}
+При $h\to s-0$ получаем $\Delta\to\infty$ и $\delta=(h/s)^{m+1}\to1$ для всех трёх прогнозов.
+\par\endgroup
+
+\clearpage
+\subsubsection{Устойчивость метода Эйлера}
+
+Для постоянного потока и регулятора без задержки на каждом шаге используем
+только значения из узла $n$. При $u_n=q_n/(1+q_n)$ получаем
+\[
+ q_{n+1}=q_n+\Delta t(360-40c_nu_n),\qquad
+ c_{n+1}=c_n+\Delta t\,kc_n(u_n/u_0-1).
+\]
+Выберем $u_0=0.75$ и $k=4$ с$^{-1}$. Тогда $q^*=u_0/(1-u_0)=3$,
+$c^*=360/(40u_0)=12$. Коэффициент $A=360(1-u_0)^2/u_0=30$ с$^{-1}$,
+поэтому из характеристического уравнения раздела 3.3 следует
+\[
+ \nu^2+30\nu+120=0,\qquad \nu_{1,2}=-15\pm\sqrt{105}\ \text{с}^{-1}.
+\]
+Оба корня отрицательны. Возмущения затухают.
+В схеме Эйлера каждая компонента в собственном базисе умножается
+на $1+\Delta t\,\nu_i$. Из условия $|1+\Delta t\,\nu_i|<1$ для обоих корней
+получаем
+\[
+ 0<\Delta t<\min_i \frac{2}{|\nu_i|}
+ =\frac{2}{15+\sqrt{105}}\approx0.0792174872\ \text{с}.
+\]
+
+\taskhead{Поиск границы по траектории}
+Положим $q(0)=3.01$, $c(0)=12$. Для каждого пробного шага считаем
+40 обновлений, то есть $T_{\rm sim}=40\Delta t$. Вблизи этой границы за первые 20 шагов вклад
+моды с меньшим по модулю корнем становится пренебрежимо мал. Признаком потери
+затухания служит $|q_{40}-3|\geqslant|q_{20}-3|$.
+Делим отрезок $[0.075,0.081]$ с пополам до ширины $10^{-9}$ с и берём
+правый конец. Повторяем поиск с меньшим начальным отклонением.
+\begin{table}[H]
+\centering\small
+\caption{Граница устойчивости метода Эйлера}
+\label{tab:task3_euler}
+\begin{tabular}{|l|r|r|r|r|}\hline
+$q(0)$ & По линеаризации, с & По траектории, с & $\Delta$, с & $\delta$\\\hline
+3.01  & 0.0792174872 & 0.0792184925 & $1.01\cdot10^{-6}$ & $1.27\cdot10^{-5}$\\\hline
+3.001 & 0.0792174872 & 0.0792174683 & $1.90\cdot10^{-8}$ & $2.40\cdot10^{-7}$\\\hline
+\end{tabular}
+\end{table}
+Чем меньше возмущение, тем ближе оценка к линейному прогнозу (табл.~\ref{tab:task3_euler}).
+Ширина интервала бисекции характеризует точность поиска перехода по
+выбранному признаку. На само положение перехода влияют нелинейность
+уравнений и конечное время наблюдения.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/task35_euler.png}
+\caption{Очередь и ресурс при двух шагах метода Эйлера}
+\label{fig:task3_euler}
+\end{figure}
+На рисунке~\ref{fig:task3_euler} при $\Delta t=0.077$ с множитель быстрой моды равен примерно $-0.944$,
+при $0.081$ с он равен $-1.045$. Знак отклонения чередуется в обоих опытах,
+но амплитуда растёт только во втором. Источник этих колебаний здесь
+численный, поскольку у непрерывной модели оба собственных числа вещественны.
+
+\clearpage
+\subsubsection{Порог затухающих колебаний}
+
+Комплексные корни появляются при $A^2-4kA<0$, то есть $k>k_*=A/4$.
+При этом $\operatorname{Re}\nu=-A/2<0$. В непрерывной модели без задержки
+возникают затухающие колебания. Для каждой из трёх загрузок используем
+\[
+ q^*=\frac{u_0}{1-u_0},\quad c^*=\frac{360}{40u_0},\quad
+ q(0)=0.99q^*,\quad c(0)=1.0001c^*.
+\]
+Для каждого $k$ моделируем 12 с методом Эйлера. В последовательности
+$d_n=c_n-c^*$ пропускаем значения $|d_n|\leqslant\varepsilon |d_0|$.
+Критерий обнаружения колебаний требует как минимум двух смен знака
+оставшихся значений. Переход от отсутствия признака к его появлению ищем
+бисекцией по $k$ на $[0.5,35]$ с$^{-1}$ до ширины $10^{-4}$ с$^{-1}$.
+За оценку берём правую границу.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/task35_flapping.png}
+\caption{Отклонение ресурса от равновесия и повторное пересечение уровня $c^*$}
+\label{fig:task3_flapping}
+\end{figure}
+На рисунке~\ref{fig:task3_flapping} показаны первые $0.8$ с при $u_0=0.75$, $\Delta t=0.0005$ с.
+Даже при $k=k_*=7.5$ с$^{-1}$ ресурс один раз пересекает равновесие из-за
+начального отклонения очереди. При $k=12$ с$^{-1}$ он возвращается через
+тот же уровень. Справа увеличен участок, где видно различие.
+
+\taskhead{Сопоставление с аналитическим порогом}
+В таблице~\ref{tab:task3_flapping} сопоставлены два шага по времени при $\varepsilon=10^{-8}$. Ошибки
+$\Delta$ и $\delta$ рассчитаны для шага $0.5$ мс. Все значения
+$A$, $k$ и $\Delta$ даны в с$^{-1}$.
+\begin{table}[H]
+\centering\small
+\caption{Пороги колебаний при разных целевых загрузках}
+\label{tab:task3_flapping}
+\begin{tabular}{|r|r|r|r|r|r|r|}\hline
+$u_0$ & $A$ & $k_*$ & $\widehat k$ при 1 мс & $\widehat k$ при 0.5 мс & $\Delta$ & $\delta$\\\hline
+0.60 & 96 & 24  & 24.54211 & 24.55698 & 0.55698 & 0.02321\\\hline
+0.75 & 30 & 7.5 & 7.68542  & 7.68693  & 0.18693 & 0.02492\\\hline
+0.90 & 4  & 1   & 1.02847  & 1.02847  & 0.02847 & 0.02847\\\hline
+\end{tabular}
+\end{table}
+При уменьшении шага вдвое оценки меняются менее чем на $0.015$ с$^{-1}$,
+однако превышают $k_*$ примерно на $2.3$--$2.8\%$. Вблизи порога частота
+$\omega=\sqrt{4kA-A^2}/2$ мала. К моменту повторного пересечения отклонение
+может стать меньше порога обнаружения, а само пересечение может произойти
+за пределами интервала наблюдения.
+
+Если при $\Delta t=0.5$ мс увеличить допуск до $10^{-6}$, получим
+$24.92811$, $7.81643$ и $1.05012$ с$^{-1}$. Более широкая полоса
+отсекает слабые колебания и сдвигает все три оценки вверх. При росте $u_0$
+оба способа показывают снижение порога.
+
+\clearpage
+\subsubsection{Поиск минимума затрат двух звеньев}
+
+Начальная точка $c^{(0)}=(10,10)$ допустима. Запасы мощности составляют
+$40$ и $240$ запросов/с, затраты $\Phi(10,10)=20+720/40+720/240=41$.
+В этом опыте сумма ресурсов свободна. По каждой координате оцениваем
+градиент центральной разностью с $h_d=10^{-5}$ и обновляем точку по правилу
+\[
+ c^{(n+1)}=c^{(n)}-\eta_n\widehat{\nabla}\Phi(c^{(n)}),\qquad
+ \eta_n=0.25\quad\text{или}\quad \eta_n=\frac{0.4}{1+0.005n}.
+\]
+В начальной точке точный градиент равен
+\[
+ \left(1-\frac{720\cdot40}{40^2},\,1-\frac{720\cdot60}{240^2}\right)
+ =(-17,0.25).
+\]
+Первые точки равны $(14.25,9.9375)$ и $(16.8,9.9)$.
+Проверяем допустимость точек и убывание $\Phi$ с допуском $10^{-12}$. Останавливаемся при
+$\|\widehat{\nabla}\Phi\|_\infty\leqslant10^{-7}$. Лимит --- 1000 шагов.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/task35_descent.png}
+\caption{Траектории спуска на линиях уровня затрат и ошибка координат}
+\label{fig:task3_descent}
+\end{figure}
+На рисунке~\ref{fig:task3_descent} обе траектории сначала проходят за $c_1^*$.
+Далее обе траектории приближаются к одной точке. Справа показана ошибка
+$\Delta_c=\|c^{(n)}-c^*\|_\infty$. Для сравнения используем
+$\delta_c=\Delta_c/\|c^*\|_\infty$. Числа в таблице~\ref{tab:task3_descent} округлены после
+вычисления ошибок.
+\begin{table}[H]
+\centering\small
+\caption{Сравнение точек минимума и значений затрат}
+\label{tab:task3_descent}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{|l|r|r|r|r|r|r|}\hline
+Способ & Шагов & $c_1$ & $c_2$ & $\Phi$ & $\Delta_c$ & $\delta_c$\\\hline
+Формула 3.4 & --- & 13.24264069 & 9.46410162 & 30.41348460 & --- & ---\\\hline
+Постоянный & 127 & 13.24264090 & 9.46410162 & 30.41348460 & $2.08\cdot10^{-7}$ & $1.57\cdot10^{-8}$\\\hline
+Убывающий & 114 & 13.24264088 & 9.46410162 & 30.41348460 & $1.94\cdot10^{-7}$ & $1.46\cdot10^{-8}$\\\hline
+\end{tabular}
+\end{table}
+\taskhead{Вывод}
+В обоих опытах $|\Phi(\widehat c)-\Phi(c^*)|\approx1.07\cdot10^{-14}$,
+относительная ошибка около $3.50\cdot10^{-16}$. В минимуме линейная часть
+приращения равна нулю, поэтому ошибка затрат мала даже при ненулевой ошибке
+координат. При выбранном старте убывающий шаг сэкономил 13 обновлений.
+\begin{lstlisting}[style=commands]
+import solution as sol
+for decreasing in (False, True):
+    path = sol.resource_descent(decreasing)
+    print(len(path) - 1, path[-1], sol.resource_cost(path[-1]))
+\end{lstlisting}
+
+\clearpage
+\subsection{Настройка в реалистичных условиях}
+
+\taskhead{Исходные данные и начальная история}
+Рассмотрим первое звено с $\mu=40$ запросов/с на реплику. На интервале
+$0\leqslant t\leqslant P=86400$ с моделируем суточный поток варианта 7 по образцу из условия
+\[
+ \lambda(t)=360\left(1+0.2\sin\frac{2\pi t}{P}
+                   +0.5\,\mathbf{1}_{[43200,43800)}(t)\right).
+\]
+В полдень интенсивность подскакивает с 360 до 540 запросов/с.
+Всплеск длится 600 с. Запаздывание $\tau=0.01$ с относится к измеренной
+загрузке в регуляторе. Уравнения имеют вид
+\[
+ u(t)=\frac{q(t)}{1+q(t)},\qquad
+ \dot q=\lambda(t)-40c(t)u(t),\qquad
+ \dot c=kc(t)\left(\frac{u(t-\tau)}{u_0}-1\right).
+\]
+Для \emph{всех} настроек на $[-\tau,0]$ зафиксируем одно и то же
+равновесие раздела 3.4 при исходном потоке
+\[
+ q(t)=\frac{u_0^*}{1-u_0^*}=\frac{3}{\sqrt2}\approx2.12132,\qquad
+ c(t)=9+\sqrt{18}\approx13.24264.
+\]
+В этом опыте нет ограничения на сумму ресурсов двух звеньев.
+Параметры оптимизации одного регулятора удовлетворяют $0<u_0<1$, $k>0$.
+
+\taskhead{Параметры численного эксперимента}
+При $\Delta t=0.0025$ с получаем $M=P/\Delta t=34\,560\,000$ шагов.
+Запаздывание составляет $m=\tau/\Delta t=4$ шага. Храним последние $m+1$
+значений $u$ в кольцевом буфере, для отрицательных индексов берём значения из истории.
+Оба скачка попадают в узлы. Поток внутри шага оцениваем в его середине,
+чтобы не смешивать уровни по разные стороны скачка.
+
+Используем прогноз Эйлера и поправку по среднему двух наклонов
+(метод Хойна). Обозначим $x=(q,c)$, а правую часть с потоком на текущем
+шаге и запаздывающей загрузкой $v$ через $F_n(x,v)$. Тогда
+\[
+ d_n=F_n(x_n,u_{n-m}),\quad
+ x^p=x_n+\Delta t\,d_n,\quad
+ x_{n+1}=x_n+\frac{\Delta t}{2}\bigl(d_n+F_n(x^p,u_{n+1-m})\bigr).
+\]
+Оба прошлых значения известны. При $q<0$, $c\leqslant0$ или нечисловых
+значениях траектория отклоняется. Для $L_n=c_n+2q_n$ средние затраты
+в единицу времени оцениваем методом трапеций
+\[
+ \overline\Phi=\frac1P\int_0^P(c(t)+2q(t))\,dt
+ \ \approx\ \frac{1}{M}\left(\frac{L_0+L_M}{2}+\sum_{n=1}^{M-1}L_n\right).
+\]
+Суммирование с компенсацией по Кэхэну снижает влияние округления при
+малых различиях средних затрат. Первое и последнее значения учитываются
+с половинным весом.
+
+\begin{lstlisting}[style=commands]
+import solution as sol
+avg, qmin, qmax, cmin, cmax = sol.simulate_day(
+    sol.U_START, sol.K_START, dt=0.0025, tau=0.01)
+\end{lstlisting}
+
+\taskhead{Пример шага с задержкой}
+В начале всплеска при $t_n=43200$ с регулятор использует загрузку
+в момент $43199.99$ с. Для поправки берём её в момент $43199.9925$ с.
+Поток уже вырос, а регулятор ещё видит прежнее состояние. Поэтому
+сначала растёт очередь, затем увеличивается ресурс.
+
+\clearpage
+\taskhead{Градиентный спуск по настройкам регулятора}
+Начинаем с $\beta_*=(u_0^*,k_*)\approx(0.679622759,13.592455)$ из 3.4.
+В каждой точке $\beta=(u_0,k)$ нужны четыре прогона с одинаковой
+историей, трафиком и сеткой. Для $h_1=10^{-6}$ и $h_2=0.02$ с$^{-1}$
+оцениваем компоненты градиента центральными разностями
+\[
+ g_i=\frac{\overline\Phi(\beta+h_i e_i)-\overline\Phi(\beta-h_i e_i)}{2h_i}.
+\]
+На графике масштаб изменений загрузки составляет десятитысячные доли,
+а скорости реакции --- десятки с$^{-1}$. Чтобы двигаться по обеим
+координатам, положим $\beta=\beta_*+Dz$ с $D=\operatorname{diag}(0.0003,100)$.
+Для функции $10^6\overline\Phi$ градиент по $z$ равен $G=10^6Dg$ с точностью
+до погрешности разностей. Выполняем шаг
+\[
+ z_{j+1}=z_j-\eta_jG,\qquad
+ \eta_j=\min\left(0.035,\frac{0.2}{\|G\|_\infty}\right),\qquad z_0=0.
+\]
+Если новая точка недопустима или затраты не снизились, делим шаг пополам
+(до 20 проб). При $\|G\|_\infty\leqslant10^{-3}$ останавливаемся.
+Предел составляет 50 итераций. Получено 16 обновлений, последняя норма
+равна $6.85\cdot10^{-4}$.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/task36_descent.png}
+\caption{Линии уровня средних затрат и ход настройки регулятора}
+\label{fig:task3_daily}
+\end{figure}
+На рисунке~\ref{fig:task3_daily} линии уровня построены по сетке $17\times17$ на
+$[0.6795,0.6803]\times[9,81]$. Каждый из 289 узлов рассчитан отдельным
+прогоном. За ноль приняты затраты в последней точке спуска. Справа
+показано накопленное снижение относительно старта. Основной выигрыш
+достигнут за первые шесть обновлений.
+\begin{table}[H]
+\centering\small
+\caption{Средние затраты и наибольшие значения очереди и ресурса за сутки}
+\label{tab:task3_daily}
+\begin{tabular}{|l|r|r|r|r|r|}\hline
+Настройки & $u_0$ & $k$, с$^{-1}$ & $\overline\Phi$ & $\max q$ & $\max c$\\\hline
+Из 3.4 & 0.67962276 & 13.59246 & 17.5312699033 & 6.80285 & 20.54519\\\hline
+После спуска & 0.67999988 & 57.01762 & 17.5312527820 & 5.21813 & 25.16702\\\hline
+\end{tabular}
+\end{table}
+По данным таблицы~\ref{tab:task3_daily}, средние затраты снизились на $0.0000171213$ ($0.00009766\%$).
+Быстрая реакция сократила пиковую очередь примерно на $23\%$, но увеличила
+максимальный ресурс примерно на $22\%$. Такой режим требует достаточной
+мощности во время всплеска. При жёстком лимите ресурса надо решать
+отдельную задачу с ограничением.
+
+\clearpage
+\taskhead{Проверка временного шага}
+
+Для обеих пар настроек сравним затраты на трёх сетках при $\tau=0.01$ с (табл.~\ref{tab:task3_refinement}).
+\begin{table}[H]
+\centering\small
+\caption{Средние затраты при уточнении временной сетки}
+\label{tab:task3_refinement}
+\begin{tabular}{rrrrr}\toprule
+$\Delta t$, мс & $m$ & Из 3.4 & После спуска & Снижение\\\hline
+5    & 2 & 17.5312700619 & 17.5312529510 & 0.0000171109\\\hline
+2.5  & 4 & 17.5312699033 & 17.5312527820 & 0.0000171213\\\hline
+1.25 & 8 & 17.5312698779 & 17.5312527522 & 0.0000171257\\\hline
+\end{tabular}
+\end{table}
+При переходе с $2.5$ на $1.25$ мс обе оценки меняются менее чем
+на $3\cdot10^{-8}$. Это разность приближений. На всех трёх сетках
+$q>0.85$, $c>10.58$, роста без ограничения за сутки не наблюдалось.
+Повторная оптимизация при $1.25$ мс даёт $u_0=0.67999988$,
+$k=56.99326$ с$^{-1}$. Разумная оценка для этого сценария равна
+$k\approx57$ с$^{-1}$.
+\begin{lstlisting}[style=commands]
+import solution as sol
+for dt in (0.0025, 0.00125):
+    path, norm = sol.tune_controller(dt)
+    print(path[-1], norm)
+\end{lstlisting}
+
+\taskhead{Почему целевая загрузка почти не изменилась}
+Синус в среднем даёт ноль, а всплеск добавляет
+$180\cdot600/86400=1.25$ запроса/с. Если для оценки пренебречь
+переходными процессами, то $q\approx u_0/(1-u_0)$,
+$c\approx\lambda(t)/(40u_0)$ и
+\[
+ \overline\Phi_{\rm кваз}(u_0)\approx
+ \frac{361.25}{40u_0}+\frac{2u_0}{1-u_0},\qquad
+ -\frac{9.03125}{u_0^2}+\frac{2}{(1-u_0)^2}=0
+ \ \Longrightarrow\ u_0=\frac{17}{25}=0.68.
+\]
+Получается $17.53125$ единицы затрат в секунду, что близко к численной
+оценке. Этот ориентир объясняет влияние среднего потока на $u_0$.
+Он не позволяет определить $k$, поскольку не учитывает переходные процессы.
+
+\taskhead{Вывод}
+В 3.4 доказан глобальный минимум. Для переменного потока
+стационарная настройка оказалась близкой к найденной по средним затратам.
+Порог $k_*$ характеризует появление колебаний без задержки. Выбор $k$
+зависит от трафика и запаздывания. В 3.6 исследован один сценарий
+и один старт. Глобальная оптимальность не доказана.
+\endgroup
+
+
+\clearpage
+\section*{Проверка реализации}
+\addcontentsline{toc}{section}{Проверка реализации}
+Обозначим через $E$ команду \texttt{python experiments.py}. Она запускает все
+разделы. Дополнительно выполнена команда \texttt{python -m unittest -v test\_task3}.
+Все шесть тестов пройдены. Результаты в таблице~\ref{tab:all_checks}
+сопоставлены с аналитическими значениями или с результатами уточнения сетки.
+Для интегралов приведены результаты на наиболее мелкой из требуемых сеток.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.35cm}>{\centering\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{5.1cm}>{\raggedright\arraybackslash}p{7.5cm}@{}}
+\caption{Сводная проверка реализации}\label{tab:all_checks}\\
+\toprule
+Задача & Команда запуска & Проверяемая величина & Результат проверки\\\midrule
+\endfirsthead
+\toprule Задача & Команда запуска & Проверяемая величина & Результат проверки\\\midrule
+\endhead
+\bottomrule\endfoot
+1 & $E$ & $I_1=35$, $n=64$ & Прямоугольники: $34.998413086$, $\Delta=0.001586914$; трапеции: $35.003173828$, $\Delta=0.003173828$.\\
+1 & $E$ & $I_2=5$, $n=64$ & Прямоугольники: $5.000244141$, $\Delta=0.000244141$; трапеции: $4.999511719$, $\Delta=0.000488281$.\\
+2.1 & $E$ & $I_{\rm п}=28$, $V=6$ & $I_{64}=27.998291016$, $\Delta I=0.001708984$; $V_{64}=6$, $\Delta V=0$ с учётом округления.\\
+2.2 & $E$ & $I_{\rm ц}=27\pi$, $V=6\pi$ & $I_{64}=84.818399705$, $\Delta I=0.004601942$; $V_{64}=18.849555922$, $\Delta V=0$ с учётом округления.\\
+2.3 & $E$ & $I_{\rm с}=64\pi/15$, $V=16\pi/3$ & $I_{64}=13.402410933$, $\Delta I=0.001717723$; $V_{64}=16.754558697$, $\Delta V=0.000602123$.\\
+3.1 & $E$ & $q^*=9$, $T=25$ мс & Программные значения равны аналитическим; $E_\lambda=9$, $E_c=-10$.\\
+3.2 & $E$ & Прогноз при $\Delta\lambda=20$, $\Delta c=0.1$ & $T_2=39$ мс при точном $41.666667$ мс, ошибка $2.666667$ мс ($6.4\%$).\\
+3.3 & $E$ & Пороги $k_*$ & Для $u_0=0.6,0.75,0.9$ получены $24,7.5,1$ с$^{-1}$.\\
+3.4 & $E$ & Ограничение $c_1+c_2=22$ & $c_1=12.853572$, $c_2=9.146428$; оба запаса положительны, $\Phi=30.484840$.\\
+3.5.1 & $E$ & $T_\lambda=0.000625$ & Центральная разность при $h=0.0003$: $\Delta=6.25\cdot10^{-16}$.\\
+3.5.2 & $E$ & $T=50$ мс при $h=s/2$ & $P_3=46.875$ мс, $\Delta=3.125$ мс, $\delta=0.0625$.\\
+3.5.3 & $E$ & Граница шага Эйлера & При $q(0)=3.001$ расхождение с линейной оценкой $1.90\cdot10^{-8}$ с.\\
+3.5.4 & $E$ & Три порога при $\Delta t=0.0005$ с & При допуске $10^{-8}$ относительное расхождение не более $2.85\%$.\\
+3.5.5 & $E$ & Минимум $\Phi=30.413484604514$ & 127 и 114 итераций; абсолютное отклонение координат не более $2.1\cdot10^{-7}$ реплики.\\
+3.6 & $E$ & Уточнение шага с 2.5 до 1.25 мс & Разность средних затрат на двух сетках меньше $3\cdot10^{-8}$ для обеих настроек; снижение затрат сохраняется.\\
+\end{longtable}
+\endgroup
+
+\clearpage
+\section*{Заключение}
+\addcontentsline{toc}{section}{Заключение}
+В работе аналитически вычислены двойные интегралы $I_1=35$ и $I_2=5$, а также
+тройные интегралы $I_{\rm п}=28$, $I_{\rm ц}=27\pi$ и $I_{\rm с}=64\pi/15$.
+Для прямоугольника и преобразованного треугольника использованы методы средних
+прямоугольников и трапеций, для трёхмерных областей --- метод средних
+прямоугольников. Сравнение на заданных сетках показало сходимость второго порядка:
+при удвоении числа разбиений абсолютная ошибка уменьшается приблизительно
+в четыре раза. Объёмы параллелепипеда и полуцилиндра получены точно с учётом
+округления, а ошибка вычисления объёма полушара убывает при уточнении сетки.
+
+Для динамической системы аналитически установлено условие существования
+равновесной очереди $\mu c>\lambda$, получена зависимость задержки $T=1/s$,
+где $s=\mu c-\lambda$. В исходной точке варианта $T=25$ мс. Ряд Тейлора
+сходится при $|h|<40$ запросов/с; приближение ухудшается при подходе к границе
+сходимости. Для регулятора без запаздывания аналитически доказана локальная
+асимптотическая устойчивость при $k>0$, а порог появления затухающих колебаний
+равен $k_*=A/4$. Это порог колебательности, а не потери устойчивости системы.
+
+В двухзвенной задаче доказана строгая выпуклость функции затрат и единственность
+глобального минимума. Без ограничения оптимальный ресурс составляет
+$(13.242641;9.464102)$ реплики, минимальные затраты --- $30.413485$. При $N=22$
+оптимальное распределение равно $(12.853572;9.146428)$, затраты --- $30.484840$.
+Численный градиентный спуск подтвердил аналитическое решение: при выбранных
+параметрах постоянный шаг потребовал 127 итераций, убывающий --- 114.
+Это сравнение относится к выбранным правилам шага и начальной точке, а не к
+универсальному преимуществу одного способа.
+
+Эксперименты показали, что чрезмерно малый шаг численного дифференцирования
+усиливает влияние машинного округления, а слишком большой временной шаг
+может вызвать численную неустойчивость даже при устойчивом равновесии модели.
+Уменьшение временного шага и сопоставление с собственными числами позволили
+проверить устойчивость схемы Эйлера. Численные пороги колебаний отличаются
+от аналитических вследствие конечного времени наблюдения, выбранного допуска
+и дискретизации.
+
+В суточном эксперименте с переменным трафиком и запаздыванием регулятора
+найдены настройки $u_0\approx0.680000$, $k\approx57.0176$ с$^{-1}$.
+Средние затраты снизились с $17.5312699033$ до $17.5312527820$, то есть
+приблизительно на $0.00009766\%$. Пиковая очередь уменьшилась примерно на
+$23.3\%$, но пиковый ресурс увеличился примерно на $22.5\%$.
+При уточнении временной сетки снижение затрат сохраняется. Эти выводы получены
+для конкретного сценария трафика, истории и задержки; глобальная оптимальность
+настроек регулятора с запаздыванием не доказана. Практический выбор должен также
+учитывать допустимый пиковый ресурс и стоимость его выделения.
+
+\section*{Источники}
+\addcontentsline{toc}{section}{Источники}
+Методические указания к лабораторной работе по математическому анализу,
+3 семестр, \texttt{main.pdf}, вариант 7 (приложения А и Б).
+\par\url{https://github.com/xhiggs/mathan_lab_sem_3}
 
 \end{document}
