@@ -451,14 +451,22 @@ def cylinder(R, H):
     ax.plot_surface(X_cap, Y_cap, np.zeros_like(X_cap), color='steelblue', alpha=0.5)
     ax.plot_surface(X_cap, Y_cap, np.full_like(X_cap, H), color='steelblue', alpha=0.5)
 
+    # Выделим радиус основания, высоту и плоскость сечения.
+    ax.set(xlim=(-R, R), ylim=(0, R), zlim=(0, H), xlabel="x", ylabel="y", zlabel="z")
     ax.set_box_aspect([2 * R, R, H])
-    ax.set_xlabel('X')
-    ax.set_ylabel('Y')
-    ax.set_zlabel('Z')
-    ax.tick_params(axis="x", labelsize=8)
-    ax.tick_params(axis="y", labelsize=8)
-    ax.tick_params(axis="z", labelsize=8)
-    ax.set_title('Область интегрирования: половина цилиндра')
+    ax.set_proj_type("ortho")
+    ax.view_init(elev=24, azim=-62)
+    ax.set(xticks=np.arange(-R, R+1), yticks=np.arange(R+1), zticks=np.arange(H+1))
+    ax.tick_params(labelsize=10)
+    edge = dict(color="#9b3519", lw=2.2, marker="o", ms=4, zorder=10)
+    ax.plot([0, R], [0, 0], [H, H], **edge)
+    ax.plot([-R, -R], [0, 0], [0, H], **edge)
+    label = dict(ha="center", va="center", fontsize=13, zorder=11,
+                 bbox=dict(facecolor="white", alpha=0.94, edgecolor="none", pad=2))
+    ax.text(0.5*R, 0, 1.085*H, f"$R={R}$", color=edge["color"], **label)
+    ax.text(-R, 0, 0.52*H, f"$H={H}$", color=edge["color"], **label)
+    ax.text(0, 0, H/2, "$y=0$", color="#142d56", **label)
+    ax.set_title("Область интегрирования: половина цилиндра", fontsize=14, pad=8)
 
     fig.savefig("figures/cylinder.pdf", bbox_inches="tight")
     plt.close(fig)
@@ -488,14 +496,20 @@ def sphere(R):
         color='steelblue', alpha=0.5
     )
 
-    ax.set_box_aspect([1, 1, 0.5])
-    ax.set_xlabel('X')
-    ax.set_ylabel('Y')
-    ax.set_zlabel('Z')
-    ax.tick_params(axis="x", labelsize=8)
-    ax.tick_params(axis="y", labelsize=8)
-    ax.tick_params(axis="z", labelsize=8)
-    ax.set_title('Область интегрирования: половина шара')
+    ax.set(xlim=(-R, R), ylim=(-R, R), zlim=(0, R), xlabel="x", ylabel="y", zlabel="z")
+    ax.set_box_aspect([2 * R, 2 * R, R])
+    ax.set_proj_type("ortho")
+    ax.view_init(elev=27, azim=-60)
+    ax.set(xticks=np.arange(-R, R+1), yticks=np.arange(-R, R+1), zticks=np.arange(R+1))
+    ax.tick_params(labelsize=10)
+    # Экватор и радиус основания лежат в плоскости z = 0.
+    ax.plot(R*np.cos(theta), R*np.sin(theta), np.zeros_like(theta), color="#224777", lw=1.6, zorder=8)
+    ax.plot([0, R], [0, 0], [0, 0], color="#9b3519", lw=2.2, marker="o", ms=4, zorder=10)
+    label = dict(ha="center", va="center", fontsize=13, zorder=11,
+                 bbox=dict(facecolor="white", alpha=0.94, edgecolor="none", pad=2))
+    ax.text(0.50*R, 0, 0.18*R, f"$R={R}$", color="#9b3519", **label)
+    ax.text(-0.40*R, -0.30*R, 0, "$z=0$", color="#142d56", **label)
+    ax.set_title("Область интегрирования: половина шара", fontsize=14)
 
     fig.savefig("figures/sphere.pdf", bbox_inches="tight")
     plt.close(fig)
